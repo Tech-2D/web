@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { SiteNavigation } from './SiteNavigation'
+import { TeachersAvailability } from './teachersAvailability'
 
 const { getDoc, account } = vi.hoisted(() => ({ getDoc: vi.fn(), account: { currentUser: null as { uid: string } | null } }))
 vi.mock('./firebase', async importOriginal => ({ ...await importOriginal<typeof import('./firebase')>(), auth: account }))
@@ -44,6 +45,15 @@ it('shows the direct management link for the current Agenda role', () => {
   expect(navigation('superadmin')).toMatch(/href="\/admin\/"[^]*?>Administração<\/a>/)
   expect(navigation('superadmin', 'admin')).toContain('href="/admin/" aria-current="page"')
   expect(navigation('superadmin', 'admin')).toContain('aria-label="Abrir menu"')
+})
+
+it('omits Professores from the shared navigation while the page is disabled', () => {
+  render(<TeachersAvailability.Provider value={{ enabled: false, update: vi.fn() }}>
+    <SiteNavigation active="agenda" />
+  </TeachersAvailability.Provider>)
+  expect(screen.queryByRole('link', { name: 'Professores' })).toBeNull()
+  expect(screen.getByRole('link', { name: 'Agenda', exact: true })).toBeDefined()
+  expect(screen.getByRole('link', { name: 'Notas' })).toBeDefined()
 })
 
 it('offers a direct link for an incomplete profile and remembers dismissal for the session', async () => {

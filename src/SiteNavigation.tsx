@@ -7,6 +7,7 @@ import { agendaMenuUrl } from './menuShortcuts'
 import { siteLogoUrl, sitePaths } from './sitePaths'
 import { SiteOptions } from './SiteOptions'
 import { SiteOptionsButton } from './SiteOptionsButton'
+import { useTeachersAvailability } from './teachersAvailability'
 import type { AdminRole, Feedback } from './types'
 
 function AdminNavigationLink({ active }: { active: boolean }) {
@@ -80,6 +81,7 @@ export function SiteNavigation({ active, role, menu, notifications, showProfileR
   showProfileReminder?: boolean
 }) {
   const panelLabel = role === 'representante' ? 'Representante' : null
+  const { enabled: teachersEnabled } = useTeachersAvailability()
   const account = auth.currentUser
   return (
     <header className="site-header">
@@ -89,7 +91,7 @@ export function SiteNavigation({ active, role, menu, notifications, showProfileR
         </a>
         <div className="site-navigation-pages">
           <a href={sitePaths.agenda} aria-current={active === 'agenda' ? 'page' : undefined}><CalendarDays size={17} aria-hidden="true" />Agenda</a>
-          <a href={sitePaths.professores} aria-current={active === 'professores' ? 'page' : undefined}><MapPin size={17} aria-hidden="true" />Professores</a>
+          {teachersEnabled && <a href={sitePaths.professores} aria-current={active === 'professores' ? 'page' : undefined}><MapPin size={17} aria-hidden="true" />Professores</a>}
           <a href={sitePaths.pegaki} aria-current={active === 'pegaki' ? 'page' : undefined}><ClipboardList size={17} aria-hidden="true" />Notas</a>
           <a href={sitePaths.kanban} aria-current={active === 'kanban' ? 'page' : undefined}><Columns3 size={17} aria-hidden="true" />Kanban</a>
           {role === 'superadmin' ? <AdminNavigationLink active={active === 'admin'} /> :

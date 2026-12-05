@@ -33,6 +33,7 @@ import type { ClassStatus } from './classLink'
 import type { AgendaSession } from './agendaSession'
 import { ClassLinkForm } from './ClassLinkForm'
 import { teacherFinderTodayUrl } from './teacherFinder'
+import { useTeachersAvailability } from './teachersAvailability'
 import { observeCatalog, type CatalogMeta } from './publicQueries'
 import { latestUnseenUpdate, markSystemUpdateSeen, readSeenSystemUpdateId, type SystemUpdate } from './systemUpdates'
 import { NEON_COLORS, NEON_COLOR_LABELS, NEON_COLOR_SWATCHES, THEME_LABELS, THEME_PREVIEW, THEMES, readStoredNeon, readStoredTheme, storeNeon, storeTheme, type NeonColor, type Theme } from './theme'
@@ -124,7 +125,8 @@ function App({ user: calendarUser, session, onClassSaved }: {
   }, [preferredTurma])
   const calendarRoute = !adminOpen && !kanbanOpen && !moreOptionsOpen
   const calendarClosed = calendarRoute && Boolean(screen)
-  const { period: activeRecovery } = useRecoveryMode(calendarUser, calendarRoute && !calendarClosed && Boolean(turmaId))
+  const { enabled: teachersEnabled } = useTeachersAvailability()
+  const { period: activeRecovery } = useRecoveryMode(calendarUser, teachersEnabled && calendarRoute && !calendarClosed && Boolean(turmaId))
   const [assistantPrefill, setAssistantPrefill] = useState<AssistantActivityReference | null>(null)
   const [docsOpen, setDocsOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
@@ -619,9 +621,9 @@ function App({ user: calendarUser, session, onClassSaved }: {
               <button type="button" className="action-button" aria-label="Sugerir atividade" title="Sugerir atividade" onClick={() => setSuggestOpen(true)}>
                 <Lightbulb size={14} aria-hidden="true" /><span className="action-label">Sugerir</span>
               </button>
-              <a className="action-button" aria-label="Aulas de hoje no Cadê o professor?" title="Aulas de hoje" href={teacherFinderTodayUrl(turmaId)}>
+              {teachersEnabled && <a className="action-button" aria-label="Aulas de hoje no Cadê o professor?" title="Aulas de hoje" href={teacherFinderTodayUrl(turmaId)}>
                 <CalendarClock size={14} aria-hidden="true" /><span className="action-label">Aulas de hoje</span>
-              </a>
+              </a>}
             </div>
           )}
           </div>

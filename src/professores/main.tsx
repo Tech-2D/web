@@ -14,6 +14,6 @@ observeStoredAppearance()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <SiteSession destination="Professores"><App /></SiteSession>
+    <SiteSession destination="Professores" teachersPage><App /></SiteSession>
   </StrictMode>,
 )

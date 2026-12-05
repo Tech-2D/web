@@ -134,6 +134,20 @@
 .admin-page-notice { grid-area: 3 / 2; display: flex; align-items: center; gap: .55rem; margin: 0; padding: .7rem 1rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface-alt); color: var(--text); font-size: .85rem; }
 .admin-page-notice svg { flex: none; color: var(--accent); }
 .admin-page-panel { grid-area: 4 / 2; min-width: 0; }
+.teachers-availability-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .85rem 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--surface-alt);
+}
+.teachers-availability-panel div { flex: 1 1 18rem; }
+.teachers-availability-panel p { margin: .35rem 0 0; color: var(--ink-soft); }
+.teachers-availability-panel [role="alert"] { flex-basis: 100%; }
 .admin-panel-title { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem; margin-bottom: 1rem; padding-bottom: .9rem; border-bottom: 1px solid var(--line); }
 .admin-panel-icon { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: .65rem; background: var(--interface-subtle); color: var(--accent); }
 .admin-panel-location { display: grid; gap: .2rem; }

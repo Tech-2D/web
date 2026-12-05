@@ -89,6 +89,10 @@ Em **Administração → Manutenção → Fechamento da Agenda**, administradore
 
 Em **Resumos semanais por e-mail**, escolha os dias de pausa ou retome os envios antes do prazo. A pausa é independente do fechamento da Agenda e preserva as preferências individuais. O envio volta no próximo horário programado após o fim da pausa.
 
+### Disponibilidade de Professores
+
+Em **Administração → Professores → Disponibilidade**, administradores gerais podem desativar ou reativar a página. Quando desativada, ela some da navegação e o link direto exibe um aviso. Os horários ficam disponíveis para edição no painel. O período de recuperação tem controle próprio.
+
 ### Limpeza de virada de ano
 
 Em **Administração → Manutenção → Virada de ano**, administradores gerais podem revisar a limpeza das atividades, repetições, anexos vinculados e acessos de representantes. A ação é definitiva e exige a frase de confirmação e a senha da conta. Se a Agenda mudar após a prévia, revise as contagens novamente. [Especificação da limpeza](https://github.com/Tech-2D/api/tree/main/specs/limpeza-ano-letivo)

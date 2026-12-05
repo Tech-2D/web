@@ -10,6 +10,7 @@ import { SiteAccessPanel } from './SiteAccessPanel'
 import { AssistantAdminPanel } from './AssistantAdminPanel'
 import { RecoveryAdminPanel } from './RecoveryAdminPanel'
 import { SchedulesAdminPanel } from './SchedulesAdminPanel'
+import { TeachersAvailabilityPanel } from './TeachersAvailabilityPanel'
 import { AgendaUsersPanel } from './AgendaUsersPanel'
 import { AgendaYearResetPanel } from './AgendaYearResetPanel'
 import { AgendaClosureAdmin } from './AgendaClosureAdmin'
@@ -60,7 +61,7 @@ type AdminPageProps = {
 }
 
 type AdminTabId = 'activities' | 'recurrences' | 'retention' | 'notices' | 'suggestions'
-  | 'representatives' | 'administrators' | 'classes' | 'updates' | 'feedback' | 'storage' | 'access' | 'assistant' | 'users' | 'schedules' | 'scheduleImport' | 'recovery' | 'yearReset' | 'classLinks' | 'agendaClosure'
+  | 'representatives' | 'administrators' | 'classes' | 'updates' | 'feedback' | 'storage' | 'access' | 'assistant' | 'users' | 'schedules' | 'scheduleImport' | 'teachersAvailability' | 'recovery' | 'yearReset' | 'classLinks' | 'agendaClosure'
 
 type AdminSection = {
   id: string
@@ -76,6 +77,7 @@ const adminDescriptions: Record<AdminTabId, string> = {
   suggestions: 'Revise as atividades sugeridas pelos alunos.',
   schedules: 'Consulte, adicione e edite aulas da grade.',
   scheduleImport: 'Adicione vários horários à grade a partir de um arquivo JSON.',
+  teachersAvailability: 'Controle o acesso à página de consulta de horários dos professores.',
   representatives: 'Consulte quem representa cada turma e avalie novos pedidos.',
   administrators: 'Gerencie quem tem acesso completo ao painel.',
   classLinks: 'Revise os pedidos para corrigir a turma vinculada ao perfil.',
@@ -838,6 +840,7 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
       tabs: [
         { id: 'schedules', label: 'Grade de horários', icon: CalendarClock },
         { id: 'scheduleImport', label: 'Importar horários por JSON', icon: FileJson },
+        { id: 'teachersAvailability', label: 'Disponibilidade', icon: DoorOpen },
       ],
     },
     {
@@ -1048,6 +1051,7 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
                     </div>}
                   </div>
                   {isSuperAdmin && (adminTab === 'schedules' || adminTab === 'scheduleImport') && <SchedulesAdminPanel key={adminTab} view={adminTab === 'scheduleImport' ? 'import' : 'schedules'} classNames={classNames} />}
+                  {isSuperAdmin && adminTab === 'teachersAvailability' && <TeachersAvailabilityPanel key={user.uid} user={user} />}
                   {adminTab === 'activities' && (
                     <>
                       <div className="admin-list-heading"><strong>Atividades cadastradas</strong><input aria-label="Buscar atividades" placeholder="Buscar por título ou descrição" value={adminSearch} onChange={(event) => setAdminSearch(event.target.value)} /></div>

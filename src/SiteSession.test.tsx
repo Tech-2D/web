@@ -77,3 +77,17 @@ it('waits for the Agenda context returned by the same bearer request', async () 
   }))
   await screen.findByText('representante da turma 2° TECH D')
 })
+
+it('keeps the direct Professores route closed until the session reports it enabled', async () => {
+  const fetchAccess = vi.fn()
+    .mockResolvedValueOnce(new Response(null, { status: 204, headers: { 'X-Portal-Teachers': 'disabled' } }))
+    .mockResolvedValueOnce(new Response(null, { status: 204, headers: { 'X-Portal-Teachers': 'enabled' } }))
+  vi.stubGlobal('fetch', fetchAccess)
+  render(<SiteSession destination="Professores" teachersPage><p>Grade de horários</p></SiteSession>)
+
+  await screen.findByRole('heading', { name: 'A página Professores está indisponível' })
+  expect(screen.queryByText('Grade de horários')).toBeNull()
+  expect(screen.getByRole('link', { name: 'Voltar à Agenda' })).toBeDefined()
+  await act(async () => { window.dispatchEvent(new Event('focus')) })
+  await screen.findByText('Grade de horários')
+})
