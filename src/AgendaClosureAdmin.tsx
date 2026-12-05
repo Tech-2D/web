@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { User } from 'firebase/auth'
 import { ArrowDown, ArrowUp, GripVertical, Monitor, Plus, Smartphone, Trash2 } from 'lucide-react'
 import { AgendaClosureScreen } from './AgendaClosureScreen'
+import { WeeklyDigestPauseAdmin } from './WeeklyDigestPauseAdmin'
 import { agendaClosureRequest, closureHttpsUrl, closurePalettes, closureTemplates, type ClosureBlock, type ClosureScreen, type ClosureSettings } from './agendaClosure'
 
 const blockLabels = { text: 'Parágrafo', heading: 'Subtítulo', callout: 'Destaque', link: 'Botão com link', divider: 'Divisor' }
@@ -119,6 +120,8 @@ export function AgendaClosureAdmin({ user }: { user: User }) {
       {error && <p className="agenda-closure-feedback" role="alert">{error}</p>}
       {message && <p className="agenda-closure-feedback" role="status">{message}</p>}
     </header>
+
+    <WeeklyDigestPauseAdmin user={user} />
 
     <div className="agenda-closure-workspace">
       <fieldset className="interface-panel agenda-closure-panel agenda-closure-fields" disabled={busy}>

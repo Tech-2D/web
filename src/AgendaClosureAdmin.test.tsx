@@ -9,7 +9,7 @@ vi.mock('./agendaClosure', async original => ({
   ...await original<typeof import('./agendaClosure')>(),
   agendaClosureRequest: vi.fn(),
 }))
-afterEach(() => { cleanup(); vi.resetAllMocks() })
+afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals() })
 
 it('previews a custom title, saves a private draft and requires confirmation before closing', async () => {
   const title = 'Recesso de dezembro'
@@ -34,4 +34,26 @@ it('previews a custom title, saves a private draft and requires confirmation bef
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
   await screen.findByText('Agenda fechada')
   expect(request).toHaveBeenLastCalledWith(user, true, undefined, expect.objectContaining({ action: 'publish', revision: 1 }))
+})
+
+it('pauses and resumes weekly email without saving or closing the Agenda', async () => {
+  const request = vi.mocked(agendaClosureRequest)
+  request.mockResolvedValue({ revision: 0, draft: null, published: null })
+  const fetchPause = vi.fn()
+    .mockResolvedValueOnce(Response.json({ pausedUntil: null }))
+    .mockResolvedValueOnce(Response.json({ pausedUntil: new Date(Date.now() + 7 * 86400000).toISOString() }))
+    .mockResolvedValueOnce(Response.json({ pausedUntil: null }))
+  vi.stubGlobal('fetch', fetchPause)
+  render(<AgendaClosureAdmin user={{ uid: 'admin', getIdToken: async () => 'fixture' } as User} />)
+
+  await screen.findByText('Nenhuma pausa programada.')
+  fireEvent.change(screen.getByLabelText('Dias de pausa'), { target: { value: '7' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Pausar envios' }))
+  await screen.findByText(/Envios pausados até/)
+  expect(fetchPause.mock.calls[1][1].body).toBe(JSON.stringify({ action: 'pause', days: 7 }))
+  fireEvent.click(screen.getByRole('button', { name: 'Retomar envios' }))
+  await screen.findByText('Nenhuma pausa programada.')
+  expect(fetchPause.mock.calls[2][1].body).toBe(JSON.stringify({ action: 'resume' }))
+  expect(screen.getByText('Agenda aberta')).toBeTruthy()
+  expect(request).toHaveBeenCalledTimes(1)
 })

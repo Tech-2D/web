@@ -87,6 +87,8 @@ Em **Administração → Turmas e acessos → Contas de usuários**, selecione *
 
 Em **Administração → Manutenção → Fechamento da Agenda**, administradores gerais podem escolher um modelo, personalizar a mensagem e a aparência, rearranjar blocos e conferir a prévia no celular ou em tela larga. **Salvar rascunho** mantém a edição privada. **Publicar e fechar Agenda** troca a visualização do calendário pelo aviso. **Reabrir Agenda** restaura o calendário e mantém o rascunho.
 
+Em **Resumos semanais por e-mail**, escolha os dias de pausa ou retome os envios antes do prazo. A pausa é independente do fechamento da Agenda e preserva as preferências individuais. O envio volta no próximo horário programado após o fim da pausa.
+
 ### Limpeza de virada de ano
 
 Em **Administração → Manutenção → Virada de ano**, administradores gerais podem revisar a limpeza das atividades, repetições, anexos vinculados e acessos de representantes. A ação é definitiva e exige a frase de confirmação e a senha da conta. Se a Agenda mudar após a prévia, revise as contagens novamente. [Especificação da limpeza](https://github.com/Tech-2D/api/tree/main/specs/limpeza-ano-letivo)
