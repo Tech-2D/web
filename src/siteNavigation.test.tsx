@@ -52,7 +52,7 @@ it('omits Professores from the shared navigation while the page is disabled', ()
     <SiteNavigation active="agenda" />
   </TeachersAvailability.Provider>)
   expect(screen.queryByRole('link', { name: 'Professores' })).toBeNull()
-  expect(screen.getByRole('link', { name: 'Agenda', exact: true })).toBeDefined()
+  expect(screen.getByRole('link', { name: 'Agenda' })).toBeDefined()
   expect(screen.getByRole('link', { name: 'Notas' })).toBeDefined()
 })
 
