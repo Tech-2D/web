@@ -10,7 +10,6 @@ import { AttachmentLinks } from './AttachmentLinks'
 import { ATTACHMENTS_ENABLED } from './attachments'
 import { FirebaseError } from 'firebase/app'
 import { PageHeading } from './PageHeading'
-import { AgendaClosureScreen } from './AgendaClosureScreen'
 import { useRecoveryMode } from './recovery'
 import { SiteNavigation } from './SiteNavigation'
 import { addDoc, collection, doc, getDoc, serverTimestamp } from './dataClient'
@@ -33,7 +32,7 @@ import type { ClassStatus } from './classLink'
 import type { AgendaSession } from './agendaSession'
 import { ClassLinkForm } from './ClassLinkForm'
 import { teacherFinderTodayUrl } from './teacherFinder'
-import { useTeachersAvailability } from './teachersAvailability'
+import { usePortalAvailability } from './portalAvailability'
 import { observeCatalog, type CatalogMeta } from './publicQueries'
 import { latestUnseenUpdate, markSystemUpdateSeen, readSeenSystemUpdateId, type SystemUpdate } from './systemUpdates'
 import { NEON_COLORS, NEON_COLOR_LABELS, NEON_COLOR_SWATCHES, THEME_LABELS, THEME_PREVIEW, THEMES, readStoredNeon, readStoredTheme, storeNeon, storeTheme, type NeonColor, type Theme } from './theme'
@@ -86,7 +85,7 @@ const emptyForm: Omit<ActivityInput, 'turmaId'> = {
 function App({ user: calendarUser, session, onClassSaved }: {
   user: User; session: AgendaSession; onClassSaved: (status: ClassStatus) => void
 }) {
-  const { profile: calendarProfile, classLink, screen } = session
+  const { profile: calendarProfile, classLink } = session
   const { classes: classNames } = classLink
   const [selectedTurma, setSelectedTurma] = useState<string | null>(null)
   const [classRequestOpen, setClassRequestOpen] = useState(false)
@@ -124,8 +123,8 @@ function App({ user: calendarUser, session, onClassSaved }: {
     if (preferredTurma) savePreferredTurma(preferredTurma)
   }, [preferredTurma])
   const calendarRoute = !adminOpen && !kanbanOpen && !moreOptionsOpen
-  const calendarClosed = calendarRoute && Boolean(screen)
-  const { enabled: teachersEnabled } = useTeachersAvailability()
+  const { agenda: agendaEnabled, teachers: teachersEnabled } = usePortalAvailability()
+  const calendarClosed = calendarRoute && !agendaEnabled
   const { period: activeRecovery } = useRecoveryMode(calendarUser, teachersEnabled && calendarRoute && !calendarClosed && Boolean(turmaId))
   const [assistantPrefill, setAssistantPrefill] = useState<AssistantActivityReference | null>(null)
   const [docsOpen, setDocsOpen] = useState(false)
@@ -433,7 +432,8 @@ function App({ user: calendarUser, session, onClassSaved }: {
   }
 
   const closeAdmin = () => {
-    if (window.history.state?.fromAgendaCalendar) window.history.back()
+    if (!agendaEnabled) window.location.assign(sitePaths.kanban)
+    else if (window.history.state?.fromAgendaCalendar) window.history.back()
     else window.location.assign(sitePaths.agenda)
   }
 
@@ -506,11 +506,14 @@ function App({ user: calendarUser, session, onClassSaved }: {
     </div>
   )
 
-  if (calendarRoute && screen) return (
+  if (calendarClosed) return (
     <div className="app-shell portal-frame">
       <SiteNavigation active="agenda" role={calendarProfile?.role} />
-      <main id="inicio" className="main-content portal-main agenda-closure-view">
-        <AgendaClosureScreen screen={screen} />
+      <main id="inicio" className="main-content portal-main">
+        <section className="interface-panel portal-toolbar">
+          <PageHeading icon={CalendarDays} title="A Agenda está indisponível"
+            description="Você ainda pode acessar as outras áreas do portal pelo menu." />
+        </section>
       </main>
     </div>
   )

@@ -9,7 +9,7 @@ import { API_BASE } from './apiBase'
 import { signOut } from './sessionActions'
 import { resetQueuedSession } from './queuedWrites'
 import { siteLogoUrl, sitePaths } from './sitePaths'
-import { TeachersAvailability } from './teachersAvailability'
+import { PortalAvailability } from './portalAvailability'
 import type { AgendaSession } from './agendaSession'
 import type { ClassStatus } from './classLink'
 import d2Avatar from './assets/d2/d2.webp'
@@ -70,9 +70,9 @@ function PortalAccess({ user, children, teachersPage }: { user: User; children: 
   const [status, setStatus] = useState<'checking' | 'allowed' | 'blocked' | 'unavailable'>('checking')
   const [attempt, retry] = useState(0)
   const [agenda, setAgenda] = useState<AgendaSession>()
-  const [teachersEnabled, setTeachersEnabled] = useState(false)
+  const [availability, setAvailability] = useState({ agenda: false, teachers: false })
   const classRevision = useRef(0)
-  const teachersRevision = useRef(0)
+  const availabilityRevision = useRef(0)
   const needsAgenda = typeof children === 'function'
   useEffect(() => {
     const controller = new AbortController()
@@ -81,11 +81,11 @@ function PortalAccess({ user, children, teachersPage }: { user: User; children: 
       if (checking || document.hidden) return
       checking = true
       const revision = classRevision.current
-      const teachersVersion = teachersRevision.current
+      const availabilityVersion = availabilityRevision.current
       try {
         const token = await user.getIdToken()
         if (controller.signal.aborted || auth.currentUser?.uid !== user.uid) return
-        const response = await fetch(API_BASE + '/api/session/access' + (needsAgenda ? '?agenda=1' : ''), {
+        const response = await fetch(API_BASE + '/api/session/access' + (needsAgenda ? '?agenda=1' : '?portal=1'), {
           headers: { Authorization: 'Bearer ' + token },
           cache: 'no-store',
           redirect: 'error',
@@ -95,15 +95,18 @@ function PortalAccess({ user, children, teachersPage }: { user: User; children: 
         const allowed = response.status === (needsAgenda ? 200 : 204)
         if (needsAgenda && allowed) {
           const next: AgendaSession = await response.json()
-          if (!Array.isArray(next?.classLink?.classes) || !Object.hasOwn(next, 'profile') || !Object.hasOwn(next, 'screen')) {
+          if (!Array.isArray(next?.classLink?.classes) || !Object.hasOwn(next, 'profile')) {
             throw new Error('INVALID_AGENDA_SESSION')
           }
           if (!controller.signal.aborted) setAgenda(current => current && revision !== classRevision.current
             ? { ...next, classLink: { ...next.classLink, ...current.classLink, classes: next.classLink.classes } } : next)
         }
         if (!controller.signal.aborted) {
-          if (allowed && teachersVersion === teachersRevision.current) {
-            setTeachersEnabled(response.headers.get('X-Portal-Teachers') === 'enabled')
+          if (allowed && availabilityVersion === availabilityRevision.current) {
+            setAvailability({
+              teachers: response.headers.get('X-Portal-Teachers') === 'enabled',
+              agenda: response.headers.get('X-Portal-Agenda') === 'enabled',
+            })
           }
           setStatus(blocked ? 'blocked' : allowed ? 'allowed' : 'unavailable')
         }
@@ -133,22 +136,24 @@ function PortalAccess({ user, children, teachersPage }: { user: User; children: 
   }
 
   if (status === 'allowed') {
-    if (teachersPage && !teachersEnabled) return <main className="site-entry-check">
+    if (teachersPage && !availability.teachers) return <main className="site-entry-check">
       <section className="site-entry-check-card site-access-state" aria-labelledby="teachers-unavailable">
         <span className="site-access-state-icon" aria-hidden="true"><MapPin size={26} /></span>
         <h1 id="teachers-unavailable">A página Professores está indisponível</h1>
-        <p>Você pode continuar usando a Agenda e os demais recursos do portal.</p>
+        <p>Os demais recursos do portal continuam disponíveis.</p>
         <div className="site-access-state-actions">
-          <a className="site-entry-submit" href={sitePaths.agenda}>Voltar à Agenda <ArrowRight size={17} aria-hidden="true" /></a>
+          <a className="site-entry-submit" href={availability.agenda ? sitePaths.agenda : sitePaths.pegaki}>
+            {availability.agenda ? 'Voltar à Agenda' : 'Ir para Notas'} <ArrowRight size={17} aria-hidden="true" />
+          </a>
         </div>
       </section>
     </main>
-    return <TeachersAvailability.Provider value={{ enabled: teachersEnabled, update: enabled => {
-      teachersRevision.current += 1
-      setTeachersEnabled(enabled)
+    return <PortalAvailability.Provider value={{ ...availability, update: (section, enabled) => {
+      availabilityRevision.current += 1
+      setAvailability(current => ({ ...current, [section]: enabled }))
     } }}>
       {typeof children !== 'function' ? children : agenda ? children(user, agenda, updateClass) : <SessionLoading />}
-    </TeachersAvailability.Provider>
+    </PortalAvailability.Provider>
   }
   if (status === 'checking') return <SessionLoading />
   const blocked = status === 'blocked'

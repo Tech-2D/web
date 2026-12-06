@@ -10,7 +10,7 @@ import { SiteAccessPanel } from './SiteAccessPanel'
 import { AssistantAdminPanel } from './AssistantAdminPanel'
 import { RecoveryAdminPanel } from './RecoveryAdminPanel'
 import { SchedulesAdminPanel } from './SchedulesAdminPanel'
-import { TeachersAvailabilityPanel } from './TeachersAvailabilityPanel'
+import { PortalAvailabilityPanel } from './PortalAvailabilityPanel'
 import { AgendaUsersPanel } from './AgendaUsersPanel'
 import { AgendaYearResetPanel } from './AgendaYearResetPanel'
 import { AgendaClosureAdmin } from './AgendaClosureAdmin'
@@ -91,7 +91,7 @@ const adminDescriptions: Record<AdminTabId, string> = {
   retention: 'Defina por quanto tempo as atividades da turma ficam na Agenda.',
   storage: 'Consulte o espaço ocupado e gerencie os anexos das atividades.',
   yearReset: 'Revise os dados da Agenda que serão limpos na virada de ano.',
-  agendaClosure: 'Monte a tela que aparece enquanto a Agenda estiver fechada.',
+  agendaClosure: 'Controle a disponibilidade da Agenda e a pausa dos resumos semanais.',
 }
 
 export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, quickEditActivity, systemUpdates, onReturnToCalendar }: AdminPageProps) {
@@ -1051,7 +1051,7 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
                     </div>}
                   </div>
                   {isSuperAdmin && (adminTab === 'schedules' || adminTab === 'scheduleImport') && <SchedulesAdminPanel key={adminTab} view={adminTab === 'scheduleImport' ? 'import' : 'schedules'} classNames={classNames} />}
-                  {isSuperAdmin && adminTab === 'teachersAvailability' && <TeachersAvailabilityPanel key={user.uid} user={user} />}
+                  {isSuperAdmin && adminTab === 'teachersAvailability' && <PortalAvailabilityPanel key={user.uid} user={user} section="teachers" />}
                   {adminTab === 'activities' && (
                     <>
                       <div className="admin-list-heading"><strong>Atividades cadastradas</strong><input aria-label="Buscar atividades" placeholder="Buscar por título ou descrição" value={adminSearch} onChange={(event) => setAdminSearch(event.target.value)} /></div>

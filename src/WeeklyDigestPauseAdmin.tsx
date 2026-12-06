@@ -66,7 +66,7 @@ export function WeeklyDigestPauseAdmin({ user }: { user: User }) {
     } finally { setBusy(false) }
   }
 
-  return <section className="interface-panel agenda-closure-panel digest-pause-panel" aria-labelledby="digest-pause-title">
+  return <section className="digest-pause-panel" aria-labelledby="digest-pause-title">
     <div>
       <h3 id="digest-pause-title"><Mail size={18} aria-hidden="true" /> Resumos semanais por e-mail</h3>
       {state ? <p role="status">{state.pausedUntil
@@ -74,7 +74,7 @@ export function WeeklyDigestPauseAdmin({ user }: { user: User }) {
         : 'Nenhuma pausa programada.'}</p> : !error && <p role="status">Consultando o estado dos resumos…</p>}
       <p>Os resumos voltam na próxima sexta-feira programada após o fim da pausa.</p>
     </div>
-    {state && <form className="agenda-closure-actions digest-pause-form" onSubmit={update} aria-busy={busy}>
+    {state && <form className="digest-pause-form" onSubmit={update} aria-busy={busy}>
       {!state.pausedUntil && <label>Dias de pausa
         <input className="portal-control" type="number" value={days} onChange={event => setDays(event.target.value)}
           min={1} max={365} step={1} required disabled={busy} />
@@ -84,7 +84,7 @@ export function WeeklyDigestPauseAdmin({ user }: { user: User }) {
         {busy ? 'Salvando…' : state.pausedUntil ? 'Retomar envios' : 'Pausar envios'}
       </button>
     </form>}
-    {error && <div className="agenda-closure-feedback">
+    {error && <div className="digest-pause-feedback">
       <p role="alert">{error}</p>
       {!state && <button type="button" className="portal-control" onClick={() => { setError(''); setReload(value => value + 1) }}>Tentar novamente</button>}
     </div>}

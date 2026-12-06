@@ -7,7 +7,7 @@ import { agendaMenuUrl } from './menuShortcuts'
 import { siteLogoUrl, sitePaths } from './sitePaths'
 import { SiteOptions } from './SiteOptions'
 import { SiteOptionsButton } from './SiteOptionsButton'
-import { useTeachersAvailability } from './teachersAvailability'
+import { usePortalAvailability } from './portalAvailability'
 import type { AdminRole, Feedback } from './types'
 
 function AdminNavigationLink({ active }: { active: boolean }) {
@@ -81,16 +81,16 @@ export function SiteNavigation({ active, role, menu, notifications, showProfileR
   showProfileReminder?: boolean
 }) {
   const panelLabel = role === 'representante' ? 'Representante' : null
-  const { enabled: teachersEnabled } = useTeachersAvailability()
+  const { agenda: agendaEnabled, teachers: teachersEnabled } = usePortalAvailability()
   const account = auth.currentUser
   return (
     <header className="site-header">
       <nav className="site-navigation" aria-label="Navegação principal">
-        <a className="site-brand" href={sitePaths.agenda} aria-label="Tech 2D, início">
+        <a className="site-brand" href={agendaEnabled ? sitePaths.agenda : sitePaths.pegaki} aria-label="Tech 2D, início">
           <img src={siteLogoUrl} alt="" width={32} height={32} />Tech 2D
         </a>
         <div className="site-navigation-pages">
-          <a href={sitePaths.agenda} aria-current={active === 'agenda' ? 'page' : undefined}><CalendarDays size={17} aria-hidden="true" />Agenda</a>
+          {agendaEnabled && <a href={sitePaths.agenda} aria-current={active === 'agenda' ? 'page' : undefined}><CalendarDays size={17} aria-hidden="true" />Agenda</a>}
           {teachersEnabled && <a href={sitePaths.professores} aria-current={active === 'professores' ? 'page' : undefined}><MapPin size={17} aria-hidden="true" />Professores</a>}
           <a href={sitePaths.pegaki} aria-current={active === 'pegaki' ? 'page' : undefined}><ClipboardList size={17} aria-hidden="true" />Notas</a>
           <a href={sitePaths.kanban} aria-current={active === 'kanban' ? 'page' : undefined}><Columns3 size={17} aria-hidden="true" />Kanban</a>
@@ -98,11 +98,11 @@ export function SiteNavigation({ active, role, menu, notifications, showProfileR
             panelLabel && <a href={sitePaths.admin} aria-current={active === 'admin' ? 'page' : undefined}><KeyRound size={17} aria-hidden="true" />{panelLabel}</a>}
         </div>
         <div className="site-navigation-actions">
-          {notifications ? <button type="button" className="site-options-button" onClick={notifications.onOpen}
+          {agendaEnabled && (notifications ? <button type="button" className="site-options-button" onClick={notifications.onOpen}
             aria-label={notifications.count > 0 ? `Notificações da turma, ${notifications.count} não lidas` : 'Notificações da turma'} title="Notificações" aria-haspopup="dialog">
             <Bell size={21} aria-hidden="true" />
             {notifications.count > 0 && <span className="site-options-pending" aria-hidden="true" />}
-          </button> : <a className="site-options-button" href={agendaMenuUrl('notifications')} aria-label="Notificações da turma" title="Notificações"><Bell size={21} aria-hidden="true" /></a>}
+          </button> : <a className="site-options-button" href={agendaMenuUrl('notifications')} aria-label="Notificações da turma" title="Notificações"><Bell size={21} aria-hidden="true" /></a>)}
           <a className="site-options-button" href={sitePaths.profile} aria-label="Perfis da comunidade" aria-current={active === 'profile' ? 'page' : undefined} title="Perfil"><UserRound size={21} aria-hidden="true" /></a>
           {menu ? <SiteOptionsButton {...menu} /> : <SiteOptions />}
         </div>

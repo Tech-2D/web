@@ -80,7 +80,7 @@ it('waits for the Agenda context returned by the same bearer request', async () 
 
 it('keeps the direct Professores route closed until the session reports it enabled', async () => {
   const fetchAccess = vi.fn()
-    .mockResolvedValueOnce(new Response(null, { status: 204, headers: { 'X-Portal-Teachers': 'disabled' } }))
+    .mockResolvedValueOnce(new Response(null, { status: 204, headers: { 'X-Portal-Teachers': 'disabled', 'X-Portal-Agenda': 'enabled' } }))
     .mockResolvedValueOnce(new Response(null, { status: 204, headers: { 'X-Portal-Teachers': 'enabled' } }))
   vi.stubGlobal('fetch', fetchAccess)
   render(<SiteSession destination="Professores" teachersPage><p>Grade de horários</p></SiteSession>)

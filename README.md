@@ -85,7 +85,7 @@ Em **Administração → Turmas e acessos → Contas de usuários**, selecione *
 
 ### Fechamento da Agenda
 
-Em **Administração → Manutenção → Fechamento da Agenda**, administradores gerais podem escolher um modelo, personalizar a mensagem e a aparência, rearranjar blocos e conferir a prévia no celular ou em tela larga. **Salvar rascunho** mantém a edição privada. **Publicar e fechar Agenda** troca a visualização do calendário pelo aviso. **Reabrir Agenda** restaura o calendário e mantém o rascunho.
+Em **Administração → Manutenção → Fechamento da Agenda**, administradores gerais podem **Desativar Agenda** ou **Reativar Agenda**. Quando desativada, a Agenda sai do cabeçalho e o link direto mostra um aviso padrão. As atividades ficam salvas e as outras áreas continuam disponíveis.
 
 Em **Resumos semanais por e-mail**, escolha os dias de pausa ou retome os envios antes do prazo. A pausa é independente do fechamento da Agenda e preserva as preferências individuais. O envio volta no próximo horário programado após o fim da pausa.
 

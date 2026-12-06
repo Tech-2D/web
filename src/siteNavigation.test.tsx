@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { SiteNavigation } from './SiteNavigation'
-import { TeachersAvailability } from './teachersAvailability'
+import { PortalAvailability } from './portalAvailability'
 
 const { getDoc, account } = vi.hoisted(() => ({ getDoc: vi.fn(), account: { currentUser: null as { uid: string } | null } }))
 vi.mock('./firebase', async importOriginal => ({ ...await importOriginal<typeof import('./firebase')>(), auth: account }))
@@ -48,9 +48,9 @@ it('shows the direct management link for the current Agenda role', () => {
 })
 
 it('omits Professores from the shared navigation while the page is disabled', () => {
-  render(<TeachersAvailability.Provider value={{ enabled: false, update: vi.fn() }}>
+  render(<PortalAvailability.Provider value={{ agenda: true, teachers: false, update: vi.fn() }}>
     <SiteNavigation active="agenda" />
-  </TeachersAvailability.Provider>)
+  </PortalAvailability.Provider>)
   expect(screen.queryByRole('link', { name: 'Professores' })).toBeNull()
   expect(screen.getByRole('link', { name: 'Agenda' })).toBeDefined()
   expect(screen.getByRole('link', { name: 'Notas' })).toBeDefined()
@@ -78,4 +78,14 @@ it('does not show the reminder for a saved name and class, even when optional fi
   render(<SiteNavigation active="agenda" />)
   await waitFor(() => expect(data).toHaveBeenCalled())
   expect(screen.queryByText('Complete seu perfil')).toBeNull()
+})
+
+it('hides the Agenda while keeping other portal links available', () => {
+  render(<PortalAvailability.Provider value={{ agenda: false, teachers: true, update: vi.fn() }}>
+    <SiteNavigation active="kanban" />
+  </PortalAvailability.Provider>)
+  expect(screen.queryByRole('link', { name: 'Agenda' })).toBeNull()
+  expect(screen.getByRole('link', { name: 'Professores' })).toBeDefined()
+  expect(screen.getByRole('link', { name: 'Kanban' })).toBeDefined()
+  expect(screen.getByRole('link', { name: 'Tech 2D, início' }).getAttribute('href')).toBe('/notas/')
 })

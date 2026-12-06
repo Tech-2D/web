@@ -6,10 +6,12 @@ import { IntegratedMenu } from './IntegratedMenu'
 import { menuOptionSections } from './menuCatalog'
 import { agendaMenuUrl, readMenuShortcuts, storeMenuShortcuts } from './menuShortcuts'
 import { SiteOptionsButton } from './SiteOptionsButton'
+import { usePortalAvailability } from './portalAvailability'
 import { teacherFinderTodayUrl } from './teacherFinder'
 import './integratedMenu.css'
 
 export function SiteOptions() {
+  const { agenda: agendaEnabled } = usePortalAvailability()
   const [open, setOpen] = useState(false)
   const [shortcuts, setShortcuts] = useState(readMenuShortcuts)
   const drawerRef = useRef<HTMLDivElement>(null)
@@ -63,7 +65,7 @@ export function SiteOptions() {
             onOpenMoreOptions={() => window.location.assign(agendaMenuUrl('options'))}
             onReorder={next => { setShortcuts(next); storeMenuShortcuts(next) }}
             localLinks={<>
-              <a href={agendaMenuUrl()} onClick={close}><CalendarDays size={18} /> Agenda da turma</a>
+              {agendaEnabled && <a href={agendaMenuUrl()} onClick={close}><CalendarDays size={18} /> Agenda da turma</a>}
               {localLinks.filter(link => !shortcuts.includes(link.id)).map(({ id, label, icon: Icon }) => (
                 <a key={id} href={agendaMenuUrl(id)} onClick={close}><Icon size={18} /> {label}</a>
               ))}
