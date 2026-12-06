@@ -6,7 +6,7 @@ import { availabilityRequest, usePortalAvailability, type PortalSection } from '
 const content = {
   agenda: {
     name: 'Agenda',
-    details: 'O calendário sai do menu principal e o link direto mostra um aviso. As atividades ficam salvas.',
+    details: 'O calendário sai do menu principal e quem abrir a Agenda será encaminhado para Notas. As atividades ficam salvas.',
   },
   teachers: {
     name: 'Professores',

@@ -10,3 +10,7 @@ export const sitePaths = {
   professores: `${base}professores/`,
   pegaki: `${base}notas/`,
 }
+
+export function redirectToNotes() {
+  window.location.replace(sitePaths.pegaki)
+}

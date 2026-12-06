@@ -50,7 +50,7 @@ import { AgendaGuide, type GuideFeature } from './AgendaGuide'
 import './agendaGuide.css'
 import { readActivityLink } from './activityLinks'
 import { isAdminRoute, legacyAdminUrl } from './adminRoute'
-import { sitePaths } from './sitePaths'
+import { redirectToNotes, sitePaths } from './sitePaths'
 import { useVLibras } from './useVLibras'
 import './classSetup.css'
 
@@ -125,6 +125,9 @@ function App({ user: calendarUser, session, onClassSaved }: {
   const calendarRoute = !adminOpen && !kanbanOpen && !moreOptionsOpen
   const { agenda: agendaEnabled, teachers: teachersEnabled } = usePortalAvailability()
   const calendarClosed = calendarRoute && !agendaEnabled
+  useEffect(() => {
+    if (calendarClosed) redirectToNotes()
+  }, [calendarClosed])
   const { period: activeRecovery } = useRecoveryMode(calendarUser, teachersEnabled && calendarRoute && !calendarClosed && Boolean(turmaId))
   const [assistantPrefill, setAssistantPrefill] = useState<AssistantActivityReference | null>(null)
   const [docsOpen, setDocsOpen] = useState(false)
@@ -511,8 +514,8 @@ function App({ user: calendarUser, session, onClassSaved }: {
       <SiteNavigation active="agenda" role={calendarProfile?.role} />
       <main id="inicio" className="main-content portal-main">
         <section className="interface-panel portal-toolbar">
-          <PageHeading icon={CalendarDays} title="A Agenda está indisponível"
-            description="Você ainda pode acessar as outras áreas do portal pelo menu." />
+          <PageHeading icon={CalendarDays} title="Abrindo Notas…" />
+          <a className="portal-control" href={sitePaths.pegaki}>Ir para Notas</a>
         </section>
       </main>
     </div>
