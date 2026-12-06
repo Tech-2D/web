@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { User } from 'firebase/auth'
-import { API_BASE } from './apiBase'
+import { API_BASE, retryTransientRead } from './apiBase'
 
 export type ClassLink = { className: string; changedAt: string; requestedClass: string | null; requestedAt: string | null }
 export type ClassStatus = { link: ClassLink | null; canChange: boolean; availableAt: string | null }
@@ -18,16 +18,7 @@ export async function classLinkRequest<T>(user: User, admin = false, input?: obj
     cache: 'no-store', redirect: 'error',
     signal: requestSignal,
   })
-  let response = await send().catch(error => {
-    if (!readOwnClass || !(error instanceof TypeError) || requestSignal.aborted) throw error
-    return undefined
-  })
-  if (!response || (readOwnClass && [502, 503, 504].includes(response.status))) {
-    await response?.body?.cancel().catch(() => {})
-    await new Promise(resolve => setTimeout(resolve, 350))
-    requestSignal.throwIfAborted()
-    response = await send()
-  }
+  const response = await (readOwnClass ? retryTransientRead(send, requestSignal) : send())
   const result = await response.json().catch(() => null)
   if (!response.ok) throw Error(result?.message ?? 'Não foi possível consultar sua turma.')
   return result

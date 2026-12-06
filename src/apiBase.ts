@@ -9,3 +9,15 @@ export const API_BASE = (import.meta.env.VITE_API_URL?.trim() || PRODUCTION_API)
 export function apiUrl(path: string): URL {
   return new URL(API_BASE + path, globalThis.location?.origin)
 }
+
+export async function retryTransientRead(send: () => Promise<Response>, signal: AbortSignal) {
+  const response = await send().catch(error => {
+    if (!(error instanceof TypeError) || signal.aborted) throw error
+    return undefined
+  })
+  if (response && ![502, 503, 504].includes(response.status)) return response
+  await response?.body?.cancel().catch(() => {})
+  await new Promise(resolve => setTimeout(resolve, 350))
+  signal.throwIfAborted()
+  return send()
+}

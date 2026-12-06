@@ -16,9 +16,10 @@ vi.mock('firebase/auth', async importOriginal => ({ ...await importOriginal<type
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
-it('retries access in place and renders the portal only when the API confirms access', async () => {
+it('offers a manual retry after temporary failures and renders only after access is confirmed', async () => {
   let finishRetry!: (response: Response) => void
   const request = vi.fn()
+    .mockResolvedValueOnce(Response.json({}, { status: 503 }))
     .mockResolvedValueOnce(Response.json({}, { status: 503 }))
     .mockImplementationOnce(() => new Promise<Response>(resolve => { finishRetry = resolve }))
   vi.stubGlobal('fetch', request)
@@ -29,9 +30,22 @@ it('retries access in place and renders the portal only when the API confirms ac
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Verificar novamente' })) })
   expect(screen.getByRole('status').textContent).toContain('Verificando sua sessão')
   expect(screen.queryByText('Conteúdo protegido')).toBeNull()
-  expect(request).toHaveBeenCalledTimes(2)
+  expect(request).toHaveBeenCalledTimes(3)
   finishRetry(new Response(null, { status: 204 }))
   await screen.findByText('Conteúdo protegido')
+})
+
+it('recovers a temporary access failure before showing the error screen', async () => {
+  const request = vi.fn()
+    .mockResolvedValueOnce(Response.json({}, { status: 503 }))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }))
+  vi.stubGlobal('fetch', request)
+  render(<SiteSession destination="a área de Notas"><p>Conteúdo protegido</p></SiteSession>)
+
+  expect(screen.queryByText('Conteúdo protegido')).toBeNull()
+  await screen.findByText('Conteúdo protegido')
+  expect(request).toHaveBeenCalledTimes(2)
+  expect(screen.queryByRole('heading', { name: 'Não foi possível verificar seu acesso' })).toBeNull()
 })
 
 it('shows separate instructions for a confirmed account block', async () => {

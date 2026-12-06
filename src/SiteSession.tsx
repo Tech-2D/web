@@ -5,7 +5,7 @@ import { FirebaseError } from 'firebase/app'
 import { ArrowRight, CalendarDays, ClipboardList, Columns3, Eye, EyeOff, MapPin, RefreshCw, ShieldAlert, ShieldOff } from 'lucide-react'
 import { auth } from './firebase'
 import { requestPasswordReset } from './passwordReset'
-import { API_BASE } from './apiBase'
+import { API_BASE, retryTransientRead } from './apiBase'
 import { signOut } from './sessionActions'
 import { resetQueuedSession } from './queuedWrites'
 import { siteLogoUrl, sitePaths } from './sitePaths'
@@ -85,12 +85,13 @@ function PortalAccess({ user, children, teachersPage }: { user: User; children: 
       try {
         const token = await user.getIdToken()
         if (controller.signal.aborted || auth.currentUser?.uid !== user.uid) return
-        const response = await fetch(API_BASE + '/api/session/access' + (needsAgenda ? '?agenda=1' : '?portal=1'), {
+        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15000)])
+        const response = await retryTransientRead(() => fetch(API_BASE + '/api/session/access' + (needsAgenda ? '?agenda=1' : '?portal=1'), {
           headers: { Authorization: 'Bearer ' + token },
           cache: 'no-store',
           redirect: 'error',
-          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
-        })
+          signal,
+        }), signal)
         const blocked = response.status === 403 && (await response.json().catch(() => null))?.code === 'agenda-access-blocked'
         const allowed = response.status === (needsAgenda ? 200 : 204)
         if (needsAgenda && allowed) {
