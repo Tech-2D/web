@@ -9,13 +9,25 @@ export type ClassCatalog = ClassStatus & { classes: string[] }
 export async function classLinkRequest<T>(user: User, admin = false, input?: object, signal?: AbortSignal): Promise<T> {
   const token = await user.getIdToken()
   const timeout = AbortSignal.timeout(15000)
-  const response = await fetch(API_BASE + (admin ? '/api/admin/class-links' : '/api/profile/class'), {
+  const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout
+  const readOwnClass = !admin && !input
+  const send = () => fetch(API_BASE + (admin ? '/api/admin/class-links' : '/api/profile/class'), {
     method: input ? 'POST' : 'GET',
     headers: { Authorization: 'Bearer ' + token, ...(input && { 'Content-Type': 'application/json' }) },
     body: input ? JSON.stringify(input) : undefined,
     cache: 'no-store', redirect: 'error',
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    signal: requestSignal,
   })
+  let response = await send().catch(error => {
+    if (!readOwnClass || !(error instanceof TypeError) || requestSignal.aborted) throw error
+    return undefined
+  })
+  if (!response || (readOwnClass && [502, 503, 504].includes(response.status))) {
+    await response?.body?.cancel().catch(() => {})
+    await new Promise(resolve => setTimeout(resolve, 350))
+    requestSignal.throwIfAborted()
+    response = await send()
+  }
   const result = await response.json().catch(() => null)
   if (!response.ok) throw Error(result?.message ?? 'Não foi possível consultar sua turma.')
   return result
