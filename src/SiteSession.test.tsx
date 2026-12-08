@@ -6,15 +6,34 @@ import type { User } from 'firebase/auth'
 import type { AgendaSession } from './agendaSession'
 
 const account = vi.hoisted(() => ({ uid: 'fixture', getIdToken: async () => 'fixture-token' }))
+const authState = vi.hoisted(() => ({ signedIn: true }))
 vi.mock('./firebase', async importOriginal => ({ ...await importOriginal<typeof import('./firebase')>(), auth: { currentUser: account } }))
 vi.mock('firebase/auth', async importOriginal => ({ ...await importOriginal<typeof import('firebase/auth')>(),
-  onAuthStateChanged: (_auth: unknown, callback: (user: typeof account) => void) => {
-    callback(account)
+  onAuthStateChanged: (_auth: unknown, callback: (user: typeof account | null) => void) => {
+    callback(authState.signedIn ? account : null)
     return () => {}
   },
 }))
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); authState.signedIn = true })
+
+it('requires a complete name and a class from the catalog before requesting signup', async () => {
+  authState.signedIn = false
+  const request = vi.fn().mockResolvedValue(Response.json({ classes: ['2° TECH D'] }))
+  vi.stubGlobal('fetch', request)
+  render(<SiteSession destination="a Agenda"><p>Conteúdo protegido</p></SiteSession>)
+  fireEvent.click(await screen.findByRole('button', { name: 'Criar conta' }))
+  await screen.findByRole('option', { name: '2° TECH D' })
+  const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Criar conta' })
+  expect(submit.disabled).toBe(true)
+  fireEvent.change(screen.getByLabelText('Turma'), { target: { value: '2° TECH D' } })
+  fireEvent.change(screen.getByLabelText('Nome e sobrenome'), { target: { value: 'Daniel' } })
+  fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'student@example.test' } })
+  fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'password' } })
+  fireEvent.click(submit)
+  expect((await screen.findByRole('alert')).textContent).toBe('Informe seu nome e sobrenome.')
+  expect(request).toHaveBeenCalledTimes(1)
+})
 
 it('offers a manual retry after temporary failures and renders only after access is confirmed', async () => {
   let finishRetry!: (response: Response) => void

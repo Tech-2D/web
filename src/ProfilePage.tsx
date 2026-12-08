@@ -1,4 +1,4 @@
-import { registerAccount } from './registration'
+import { isFullName } from './registration'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { onAuthStateChanged, signInWithEmailAndPassword, type User } from 'firebase/auth'
 import { signOut } from './sessionActions'
@@ -31,7 +31,6 @@ export function ProfilePage() {
   const [fields, setFields] = useState<Fields>(empty)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [register, setRegister] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -55,7 +54,7 @@ export function ProfilePage() {
   useEffect(() => {
     let active = true
     setMine(null)
-    setFields(empty)
+    setFields({ ...empty, displayName: user?.displayName ?? '' })
     setLoading(Boolean(user))
     setLoadError('')
     if (user) user.getIdToken().then(token => request('/api/profiles?scope=mine', { headers: { Authorization: `Bearer ${token}` } })).then(data => {
@@ -67,8 +66,7 @@ export function ProfilePage() {
   async function authenticate(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('')
     try {
-      if (register) await registerAccount(email.trim(), password)
-      else await signInWithEmailAndPassword(auth, email.trim(), password)
+      await signInWithEmailAndPassword(auth, email.trim(), password)
       setPassword('')
     } catch { setError('Não foi possível entrar. Confira e-mail e senha ou tente outra conta.') }
     finally { setBusy(false) }
@@ -79,12 +77,12 @@ export function ProfilePage() {
     const profile = {
       displayName: fields.displayName.trim(),
       company: fields.company.trim(),
-      className: linkedClass ?? fields.className.trim(),
+      className: linkedClass ?? '',
       room: fields.room.trim(),
       floor: fields.floor.trim(),
     }
-    if (profile.displayName.length < 2) {
-      setError('Informe um nome com pelo menos dois caracteres.')
+    if (!isFullName(profile.displayName) || !linkedClass) {
+      setError(linkedClass ? 'Informe seu nome e sobrenome.' : 'Confirme sua turma antes de publicar o perfil.')
       setNotice('')
       return
     }
@@ -92,7 +90,7 @@ export function ProfilePage() {
     try {
       const token = await user.getIdToken()
       const data = await request('/api/profiles', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(profile) })
-      setFields(profile); setMine(data.profile); setNotice('Alterações salvas no seu perfil.'); setRefresh(value => value + 1)
+      setFields(data.profile); setMine(data.profile); setNotice('Alterações salvas no seu perfil.'); setRefresh(value => value + 1)
     } catch (e) { setError(e instanceof Error ? e.message : 'Não foi possível salvar.') }
     finally { setBusy(false) }
   }
@@ -125,7 +123,8 @@ export function ProfilePage() {
     finally { setBusy(false) }
   }
 
-  const preview = { ...fields, photoUrl: mine?.photoUrl ?? null }
+  const preview = { ...fields, className: linkedClass ?? '', photoUrl: mine?.photoUrl ?? null }
+  const published = Boolean(mine && linkedClass && isFullName(mine.displayName))
   const classEditor = user && classLink.data && <ClassLinkForm user={user} data={classLink.data} onSave={result => {
     classLink.update(result)
     if (result.link) savePreferredTurma(result.link.className)
@@ -144,7 +143,7 @@ export function ProfilePage() {
           <ProfileAvatar profile={preview} large />
           <h3>{fields.displayName.trim() || 'Seu nome no portal'}</h3>
           {(fields.company || linkedClass) && <p>{[fields.company, linkedClass].filter(Boolean).join(' · ')}</p>}
-          {!loading && !loadError && <span className="profiles-published">{mine ? <><CheckCircle2 size={15} />Perfil publicado</> : 'Ainda não publicado'}</span>}
+          {!loading && !loadError && <span className="profiles-published">{published ? <><CheckCircle2 size={15} />Perfil publicado</> : 'Ainda não publicado'}</span>}
           {user && <>
             {!loading && !loadError && <div className="profiles-photo">
               {mine ? <>
@@ -179,18 +178,18 @@ export function ProfilePage() {
           </section>}
           {!user ? <form onSubmit={authenticate} className="profiles-form"><p>Entre na sua conta para editar seu perfil.</p>
             <label>E-mail<input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" /></label>
-            <label>Senha<input type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} autoComplete={register ? 'new-password' : 'current-password'} /></label>
-            <button type="submit" className="profiles-primary" disabled={busy}>{register ? 'Criar conta' : 'Entrar'}</button>
-            <button type="button" className="profiles-link" onClick={() => setRegister(!register)}>{register ? 'Já tenho conta' : 'Criar uma conta'}</button>
+            <label>Senha<input type="password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password" /></label>
+            <button type="submit" className="profiles-primary" disabled={busy}>Entrar</button>
+            <a className="profiles-link" href="?cadastro=1">Criar uma conta</a>
           </form> : loadError ? <div className="profiles-empty" role="alert"><p>{loadError}</p><button type="button" className="profiles-link" onClick={() => setProfileReload(n => n + 1)}>Tentar novamente</button></div> : <form onSubmit={save} className="profiles-form">
             <fieldset disabled={busy}><legend>Sobre você</legend>
-              <label>Nome<span className="profiles-field-help">Como você quer ser chamado</span><input autoComplete="name" value={fields.displayName} onChange={e => setFields({ ...fields, displayName: e.target.value })} maxLength={80} minLength={2} required placeholder="Seu nome" /></label>
+              <label>Nome e sobrenome<input autoComplete="name" value={fields.displayName} onChange={e => setFields({ ...fields, displayName: e.target.value })} maxLength={80} required placeholder="Seu nome completo" /></label>
               <label>Empresa <span className="profiles-optional">Opcional</span><input autoComplete="organization" value={fields.company} onChange={e => setFields({ ...fields, company: e.target.value })} maxLength={100} placeholder="Empresa ou instituição" /></label>
             </fieldset>
             <fieldset disabled={busy}><legend>Onde encontrar você</legend><p>Preencha se quiser compartilhar sua localização na escola.</p>
               <div className="profiles-pair"><label>Sala <span className="profiles-optional">Opcional</span><input value={fields.room} onChange={e => setFields({ ...fields, room: e.target.value })} maxLength={80} placeholder="Ex.: 12" /></label><label>Andar <span className="profiles-optional">Opcional</span><input value={fields.floor} onChange={e => setFields({ ...fields, floor: e.target.value })} maxLength={30} placeholder="Ex.: 2º andar" /></label></div>
             </fieldset>
-            <div className="profiles-save"><span>{mine ? 'As alterações aparecem após salvar.' : 'Publique para aparecer na comunidade.'}</span><button type="submit" className="profiles-primary" disabled={busy}>{busy ? <LoaderCircle size={17} /> : <Check size={17} />}{busy ? 'Salvando…' : mine ? 'Salvar alterações' : 'Publicar perfil'}</button></div>
+            <div className="profiles-save"><span>{linkedClass ? 'Seu nome e sua turma aparecem na comunidade.' : 'Confirme sua turma para publicar seu perfil.'}</span><button type="submit" className="profiles-primary" disabled={busy || !linkedClass}>{busy ? <LoaderCircle size={17} /> : <Check size={17} />}{busy ? 'Salvando…' : published ? 'Salvar alterações' : 'Publicar perfil'}</button></div>
           </form>}
         </section>
       </div> : <CommunityDirectory profiles={profiles} loading={directoryLoading} error={directoryError} currentUid={user?.uid} onRetry={() => setRefresh(n => n + 1)} onEdit={() => setTab('mine')} />}
@@ -206,7 +205,8 @@ function ProfileAvatar({ profile, large = false }: { profile: { displayName: str
 function CommunityDirectory({ profiles, loading, error, currentUid, onRetry, onEdit }: { profiles: Profile[]; loading: boolean; error: string; currentUid?: string; onRetry: () => void; onEdit: () => void }) {
   const [search, setSearch] = useState('')
   const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-  const results = profiles.filter(profile => normalize([profile.displayName, profile.company, profile.className, profile.room, profile.floor].join(' ')).includes(normalize(search.trim())))
+  const results = profiles.filter(profile => isFullName(profile.displayName) && Boolean(profile.className.trim()) &&
+    normalize([profile.displayName, profile.company, profile.className, profile.room, profile.floor].join(' ')).includes(normalize(search.trim())))
   return <section className="profiles-directory" aria-labelledby="profiles-community-title">
     <div className="profiles-directory-heading"><div><h3 id="profiles-community-title">Pessoas da comunidade</h3><p>Conheça quem compartilha o dia a dia na Tech.</p></div><button type="button" className="profiles-link" onClick={onEdit}>Editar meu perfil<ChevronRight size={16} /></button></div>
     <label className="profiles-search"><Search size={18} aria-hidden="true" /><input aria-label="Buscar pessoas na comunidade" type="search" placeholder="Buscar por nome, turma ou empresa" value={search} onChange={e => setSearch(e.target.value)} /></label>

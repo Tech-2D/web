@@ -62,7 +62,7 @@ it('offers a direct link for an incomplete profile and remembers dismissal for t
   const first = render(<SiteNavigation active="agenda" />)
   const link = await screen.findByRole('link', { name: 'Completar perfil' })
   expect(link.getAttribute('href')).toBe('/perfil/#profiles-edit-title')
-  expect(screen.getByText('Adicione sua turma ao seu perfil.')).toBeDefined()
+  expect(screen.getByText('Adicione seu nome completo e sua turma ao seu perfil.')).toBeDefined()
   fireEvent.click(screen.getByRole('button', { name: 'Dispensar lembrete de perfil' }))
   expect(screen.queryByText('Complete seu perfil')).toBeNull()
   first.unmount()
@@ -73,7 +73,7 @@ it('offers a direct link for an incomplete profile and remembers dismissal for t
 
 it('does not show the reminder for a saved name and class, even when optional fields are blank', async () => {
   account.currentUser = { uid: 'student' }
-  const data = vi.fn(() => ({ displayName: 'Lucas', className: '2° Tec D' }))
+  const data = vi.fn(() => ({ displayName: 'Lucas Silva', className: '2° Tec D' }))
   getDoc.mockResolvedValue({ data })
   render(<SiteNavigation active="agenda" />)
   await waitFor(() => expect(data).toHaveBeenCalled())

@@ -1,4 +1,4 @@
-import { registerAccount } from './registration'
+import { getRegistrationClasses, isFullName, registerAccount } from './registration'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { onAuthStateChanged, signInWithEmailAndPassword, type User } from 'firebase/auth'
 import { FirebaseError } from 'firebase/app'
@@ -22,6 +22,8 @@ function accountError(error: unknown, mode: Mode) {
   if (code === 'auth/network-request-failed') return 'Confira sua conexão e tente novamente.'
   if (code === 'auth/too-many-requests') return 'Muitas tentativas. Aguarde alguns minutos e tente novamente.'
   if (code === 'auth/registration-failed') return 'Não foi possível criar a conta com os dados informados.'
+  if (code === 'registration/full-name') return 'Informe seu nome e sobrenome.'
+  if (code === 'registration/class') return 'Selecione uma turma cadastrada.'
   if (code === 'auth/email-already-in-use') return 'Este e-mail já tem uma conta. Entre com a sua senha ou solicite a recuperação.'
   if (code === 'auth/weak-password' || code === 'auth/password-does-not-meet-requirements') return 'Escolha uma senha mais forte para criar sua conta.'
   if (code === 'auth/user-disabled') return 'Esta conta está desativada. Fale com a administração.'
@@ -189,13 +191,31 @@ export function SessionLoading({ message = 'Verificando sua sessão…' }: { mes
 }
 
 function AccountEntry({ destination }: { destination: string }) {
-  const [mode, setMode] = useState<Mode>('login')
+  const [mode, setMode] = useState<Mode>(() => new URLSearchParams(window.location.search).get('cadastro') === '1' ? 'register' : 'login')
   const [email, setEmail] = useState('')
+  const [displayName, setDisplayName] = useState('')
+  const [className, setClassName] = useState('')
+  const [classes, setClasses] = useState<string[] | null>(null)
+  const [classError, setClassError] = useState(false)
+  const [classAttempt, setClassAttempt] = useState(0)
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    if (mode !== 'register') return
+    const controller = new AbortController()
+    setClasses(null)
+    setClassError(false)
+    getRegistrationClasses(controller.signal).then(result => {
+      if (!controller.signal.aborted) setClasses(result)
+    }).catch(() => {
+      if (!controller.signal.aborted) setClassError(true)
+    })
+    return () => controller.abort()
+  }, [mode, classAttempt])
 
   function selectMode(next: Mode) {
     setMode(next)
@@ -208,12 +228,16 @@ function AccountEntry({ destination }: { destination: string }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
+    if (mode === 'register' && !isFullName(displayName)) {
+      setError('Informe seu nome e sobrenome.')
+      return
+    }
     const address = email.trim()
     setBusy(true)
     setError('')
     setMessage('')
     try {
-      if (mode === 'register') await registerAccount(address, password)
+      if (mode === 'register') await registerAccount(address, password, displayName, className)
       else if (mode === 'login') await signInWithEmailAndPassword(auth, address, password)
       else {
         await requestPasswordReset(address)
@@ -244,8 +268,20 @@ function AccountEntry({ destination }: { destination: string }) {
       </section>
       <section className="site-entry-card" aria-labelledby="site-entry-form-title">
         <h2 id="site-entry-form-title">{mode === 'reset' ? 'Recuperar senha' : mode === 'register' ? 'Crie sua conta' : 'Entre na sua conta'}</h2>
-        <p>{mode === 'reset' ? 'Informe o e-mail usado no cadastro.' : mode === 'register' ? 'Informe seu e-mail e escolha uma senha.' : 'Use o mesmo login em todas as áreas.'}</p>
+        <p>{mode === 'reset' ? 'Informe o e-mail usado no cadastro.' : mode === 'register' ? 'Preencha seus dados para acessar o portal da sua turma.' : 'Use o mesmo login em todas as áreas.'}</p>
         <form onSubmit={submit} aria-busy={busy}>
+          {mode === 'register' && <>
+            <label htmlFor="site-entry-name">Nome e sobrenome</label>
+            <input id="site-entry-name" name="name" autoComplete="name" maxLength={80} value={displayName}
+              onChange={event => setDisplayName(event.target.value)} required disabled={busy} />
+            <label htmlFor="site-entry-class">Turma</label>
+            <select id="site-entry-class" name="className" value={className} onChange={event => setClassName(event.target.value)}
+              required disabled={busy || !classes?.length}>
+              <option value="">{classError ? 'Turmas indisponíveis' : classes ? 'Selecione sua turma' : 'Carregando turmas…'}</option>
+              {classes?.map(name => <option key={name} value={name}>{name}</option>)}
+            </select>
+            {classError && <button type="button" className="site-entry-link" onClick={() => setClassAttempt(attempt => attempt + 1)}>Tentar carregar turmas novamente</button>}
+          </>}
           <label htmlFor="site-entry-email">E-mail</label>
           <input id="site-entry-email" name="email" type="email" autoComplete="username" maxLength={254} value={email} onChange={event => setEmail(event.target.value)} required disabled={busy} />
           {mode !== 'reset' && <>
@@ -263,7 +299,7 @@ function AccountEntry({ destination }: { destination: string }) {
           </>}
           {error && <p className="site-entry-error" role="alert">{error}</p>}
           {message && <p role="status">{message}</p>}
-          <button className="site-entry-submit" disabled={busy}>{busy ? 'Aguarde…' : action}<ArrowRight size={17} aria-hidden="true" /></button>
+          <button className="site-entry-submit" disabled={busy || mode === 'register' && !classes?.includes(className)}>{busy ? 'Aguarde…' : action}<ArrowRight size={17} aria-hidden="true" /></button>
           {mode === 'login' && <button type="button" className="site-entry-link" disabled={busy} onClick={() => selectMode('reset')}>Esqueci minha senha</button>}
         </form>
         <div className="site-entry-switch">

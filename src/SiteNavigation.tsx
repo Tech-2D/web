@@ -4,6 +4,7 @@ import { collection, doc, getDoc, limit, onSnapshot, query, where } from './data
 import { isFeedbackCompleted } from './feedbackStatus'
 import { auth, db } from './firebase'
 import { agendaMenuUrl } from './menuShortcuts'
+import { isFullName } from './registration'
 import { siteLogoUrl, sitePaths } from './sitePaths'
 import { SiteOptions } from './SiteOptions'
 import { SiteOptionsButton } from './SiteOptionsButton'
@@ -51,9 +52,9 @@ function ProfileCompletionReminder({ uid }: { uid: string }) {
     void getDoc(doc(db, 'userProfiles', uid)).then(snapshot => {
       if (!active || auth.currentUser?.uid !== uid) return
       const profile = snapshot.data()
-      const hasName = typeof profile?.displayName === 'string' && profile.displayName.trim().length >= 2
+      const hasName = typeof profile?.displayName === 'string' && isFullName(profile.displayName)
       const hasClass = typeof profile?.className === 'string' && Boolean(profile.className.trim())
-      if (!hasName || !hasClass) setMissing(!hasName && !hasClass ? 'seu nome e sua turma' : hasName ? 'sua turma' : 'seu nome')
+      if (!hasName || !hasClass) setMissing(!hasName && !hasClass ? 'seu nome completo e sua turma' : hasName ? 'sua turma' : 'seu nome completo')
     }).catch(() => {})
     return () => { active = false }
   }, [dismissalKey, uid])

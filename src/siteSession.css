@@ -102,7 +102,7 @@ html[data-site-restore-pending] body { display: none; }
 .site-entry-card h2 { font-size: 1.55rem; font-weight: 750; margin: 0 0 .4rem; }
 .site-entry-card form { display: grid; gap: .7rem; margin-top: 1.5rem; }
 .site-entry-card label { font-weight: 650; font-size: .9rem; }
-.site-entry-card input { width: 100%; min-height: 46px; padding: .65rem .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: .6rem; color: var(--text); font: inherit; }
+.site-entry-card :is(input, select) { width: 100%; min-height: 46px; padding: .65rem .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: .6rem; color: var(--text); font: inherit; }
 .site-entry-password { position: relative; }
 .site-entry-password input { padding-inline-end: 3rem; }
 .site-entry-password button { position: absolute; inset: 2px 2px 2px auto; display: grid; place-items: center; width: 44px; background: transparent; color: var(--ink); border: 0; cursor: pointer; }

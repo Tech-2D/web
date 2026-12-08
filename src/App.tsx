@@ -1,4 +1,3 @@
-import { registerAccount } from './registration'
 import { Component, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { createPortal } from 'react-dom'
 import { BookOpen, Calendar, CalendarClock, CalendarDays, Check, ChevronLeft, ChevronRight, DoorOpen, ExternalLink, LayoutGrid, Lightbulb, LoaderCircle, Plus, StickyNote, UsersRound, X } from 'lucide-react'
@@ -1149,7 +1148,6 @@ function FeedbackDialog({ turmaId, onClose }: { turmaId: string | null; onClose:
   const [sent, setSent] = useState(false)
   const [account, setAccount] = useState<User | null>(null)
   const [authChecked, setAuthChecked] = useState(false)
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [authNotice, setAuthNotice] = useState('')
@@ -1171,11 +1169,7 @@ function FeedbackDialog({ turmaId, onClose }: { turmaId: string | null; onClose:
     setError('')
     setAuthNotice('')
     try {
-      if (authMode === 'register') {
-        await registerAccount(email.trim(), password)
-      } else {
-        await signInWithEmailAndPassword(auth, email.trim(), password)
-      }
+      await signInWithEmailAndPassword(auth, email.trim(), password)
       setPassword('')
     } catch (cause) {
       if (cause instanceof FirebaseError && cause.code === 'auth/email-already-in-use') {
@@ -1255,15 +1249,13 @@ function FeedbackDialog({ turmaId, onClose }: { turmaId: string | null; onClose:
             <label htmlFor="feedback-email">E-mail</label>
             <input id="feedback-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required autoFocus />
             <label htmlFor="feedback-password">Senha</label>
-            <input id="feedback-password" type="password" minLength={authMode === 'register' ? 6 : undefined} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={authMode === 'register' ? 'new-password' : 'current-password'} required />
+            <input id="feedback-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required />
             {error && <p className="form-error" role="alert">{error}</p>}
             {authNotice && <p className="access-notice" role="status">{authNotice}</p>}
-            <button className="primary-button" disabled={busy}>{busy ? <LoaderCircle className="spin" /> : authMode === 'register' ? 'Criar conta' : 'Entrar'}</button>
+            <button className="primary-button" disabled={busy}>{busy ? <LoaderCircle className="spin" /> : 'Entrar'}</button>
             <div className="feedback-auth-links">
-              <button type="button" className="access-switch" onClick={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); setError(''); setAuthNotice('') }} disabled={busy}>
-                {authMode === 'login' ? 'Criar uma conta' : 'Já tenho conta'}
-              </button>
-              {authMode === 'login' && <button type="button" className="access-switch" onClick={recoverPassword} disabled={busy}>Esqueci minha senha</button>}
+              <a className="access-switch" href="?cadastro=1">Criar uma conta</a>
+              <button type="button" className="access-switch" onClick={recoverPassword} disabled={busy}>Esqueci minha senha</button>
             </div>
           </form>
         ) : (

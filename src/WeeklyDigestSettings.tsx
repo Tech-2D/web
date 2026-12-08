@@ -1,4 +1,3 @@
-import { registerAccount } from './registration'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { onAuthStateChanged, signInWithEmailAndPassword, type User } from 'firebase/auth'
 import { signOut } from './sessionActions'
@@ -36,12 +35,11 @@ export function WeeklyDigestSettings() {
     })
     return () => { counter.current++; unsubscribe() }
   }, [])
-  async function login(event: FormEvent, create = false) {
+  async function login(event: FormEvent) {
     event.preventDefault(); setBusy(true); setMessage('')
     try {
-      if (create) await registerAccount(email.trim(), password)
-      else await signInWithEmailAndPassword(auth, email.trim(), password)
-    } catch { setMessage('Confira seu e-mail e senha. Para criar conta, a senha precisa de pelo menos 6 caracteres.') }
+      await signInWithEmailAndPassword(auth, email.trim(), password)
+    } catch { setMessage('Confira seu e-mail e sua senha.') }
     finally { setBusy(false) }
   }
   async function save(event: FormEvent) {
@@ -69,7 +67,7 @@ export function WeeklyDigestSettings() {
       <p>Entre ou crie uma conta para salvar sua turma. Isso não concede acesso de representante.</p>
       <label>E-mail<input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required disabled={busy} /></label>
       <label>Senha<input type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required disabled={busy} /></label>
-      <div className="digest-actions"><button className="primary-button" disabled={busy}>Entrar</button><button className="secondary-button" type="button" disabled={busy || !email || password.length < 6} onClick={event => void login(event, true)}>Criar conta</button></div>
+      <div className="digest-actions"><button className="primary-button" disabled={busy}>Entrar</button><a className="secondary-button" href="?cadastro=1">Criar conta</a></div>
       <button type="button" className="text-button" disabled={busy || !email} onClick={async () => {
         setBusy(true)
         try { await requestPasswordReset(email.trim()); setMessage('Se houver uma conta, o link será enviado. Confira também o spam.') }

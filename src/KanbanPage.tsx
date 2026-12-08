@@ -1,4 +1,3 @@
-import { registerAccount } from './registration'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { onAuthStateChanged, signInWithEmailAndPassword, type User } from 'firebase/auth'
 import { signOut } from './sessionActions'
@@ -53,13 +52,12 @@ export default function KanbanPage({ activities, refreshKey = 0 }: { activities:
 }
 
 function KanbanLogin() {
-  const [register, setRegister] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
   const [email, setEmail] = useState(''), [password, setPassword] = useState('')
   async function submit(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('')
     try {
-      if (register) await registerAccount(email.trim(),password)
-      else await signInWithEmailAndPassword(auth,email.trim(),password)
+      await signInWithEmailAndPassword(auth,email.trim(),password)
       setPassword('')
     } catch { setError('Não foi possível entrar. Confira os dados. Para criar uma conta, use uma senha de pelo menos 6 caracteres.') }
     finally { setBusy(false) }
@@ -72,10 +70,10 @@ function KanbanLogin() {
     finally { setBusy(false) }
   }
   return <section className="kb-login"><LayoutPanelLeft size={30} /><h2>Entre para organizar suas tarefas</h2><p>Use a mesma conta da Agenda. Não é preciso ser representante.</p>
-    <form onSubmit={submit}><label>E-mail<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} /></label><label>Senha<input type="password" autoComplete={register ? 'new-password' : 'current-password'} required minLength={register ? 6 : undefined} value={password} onChange={e=>setPassword(e.target.value)} /></label>
+    <form onSubmit={submit}><label>E-mail<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} /></label><label>Senha<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} /></label>
       {error && <p className="kb-error" role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
-      <button className="primary-button" disabled={busy}>{busy ? 'Aguarde…' : register ? 'Criar conta' : 'Entrar'}</button>
-      <button type="button" className="kb-link" disabled={busy} onClick={()=>{setRegister(!register);setError('');setNotice('')}}>{register ? 'Já tenho uma conta' : 'Criar minha conta'}</button>
+      <button className="primary-button" disabled={busy}>{busy ? 'Aguarde…' : 'Entrar'}</button>
+      <a className="kb-link" href="?cadastro=1">Criar minha conta</a>
       <button type="button" className="kb-link" disabled={busy} onClick={()=>void reset()}>Esqueci minha senha</button>
     </form>
   </section>
