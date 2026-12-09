@@ -27,7 +27,7 @@ import { canCreateForSelectedClass } from './quickCreate'
 import { activeNotices, canManageNotices } from './notices'
 import { useNow, useTurmaNotices } from './useNotices'
 import { savePreferredTurma } from './classPreference'
-import type { ClassStatus } from './classLink'
+import { usePendingClassLinks, type ClassStatus } from './classLink'
 import type { AgendaSession } from './agendaSession'
 import { ClassLinkForm } from './ClassLinkForm'
 import { teacherFinderTodayUrl } from './teacherFinder'
@@ -101,6 +101,7 @@ function App({ user: calendarUser, session, onClassSaved }: {
   const [dayPreview, setDayPreview] = useState<{ key: string; day: Date; activities: Activity[]; left: number; top: number; width: number } | null>(null)
   const previewCloseTimer = useRef<number | null>(null)
   const [adminOpen, setAdminOpen] = useState(() => isAdminRoute(window.location.pathname))
+  const pendingClassLinks = usePendingClassLinks(adminOpen && calendarProfile?.role === 'superadmin' ? calendarUser : null)
   const [quickCreateDate, setQuickCreateDate] = useState<string | null>(null)
   const [quickEditActivity, setQuickEditActivity] = useState<Activity | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -494,7 +495,7 @@ function App({ user: calendarUser, session, onClassSaved }: {
 
   if (adminOpen) return (
     <div className="app-shell portal-frame admin-shell">
-      <SiteNavigation active="admin" role={calendarProfile?.role} />
+      <SiteNavigation active="admin" role={calendarProfile?.role} pendingClassLinks={pendingClassLinks} />
       <SyncStatus />
       {ASSISTANT_ENDPOINT && calendarProfile &&
         <Suspense fallback={null}><AssistantChat key={calendarUser.uid} account={calendarUser}
@@ -502,7 +503,7 @@ function App({ user: calendarUser, session, onClassSaved }: {
       <DialogLoadBoundary>
         <Suspense fallback={<main className="main-content"><p role="status">Carregando painel…</p></main>}>
           <AdminPage key={`${calendarUser.uid}:${calendarProfile?.role ?? ''}:${calendarProfile?.turmaId ?? ''}`}
-            publicTurmaId={turmaId} classNames={classNames} quickCreateDate={quickCreateDate} quickEditActivity={quickEditActivity} systemUpdates={systemUpdates} onReturnToCalendar={closeAdmin} />
+            publicTurmaId={turmaId} classNames={classNames} quickCreateDate={quickCreateDate} quickEditActivity={quickEditActivity} systemUpdates={systemUpdates} onReturnToCalendar={closeAdmin} pendingClassLinks={pendingClassLinks} />
         </Suspense>
       </DialogLoadBoundary>
     </div>

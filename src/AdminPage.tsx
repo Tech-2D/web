@@ -52,6 +52,7 @@ const emptyForm: Omit<ActivityInput, 'turmaId'> = {
 }
 
 type AdminPageProps = {
+  pendingClassLinks: number
   publicTurmaId: string | null
   classNames: string[]
   quickCreateDate: string | null
@@ -94,7 +95,7 @@ const adminDescriptions: Record<AdminTabId, string> = {
   agendaClosure: 'Controle a disponibilidade da Agenda e a pausa dos resumos semanais.',
 }
 
-export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, quickEditActivity, systemUpdates, onReturnToCalendar }: AdminPageProps) {
+export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, quickEditActivity, systemUpdates, onReturnToCalendar, pendingClassLinks }: AdminPageProps) {
   const [showRequest, setShowRequest] = useState(() => new URLSearchParams(window.location.search).get('acesso') === 'solicitar')
   const [requestTurma, setRequestTurma] = useState<string>(publicTurmaId ?? CLASS_NAMES[0])
   const [requestId, setRequestId] = useState(readRepresentativeRequestId)
@@ -850,7 +851,7 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
       tabs: [
         { id: 'representatives', label: 'Representantes e pedidos', icon: UserCheck, count: representativeRequests.length },
         { id: 'administrators', label: 'Administradores', icon: ShieldCheck },
-        { id: 'classLinks', label: 'Trocas de turma', icon: GraduationCap },
+        { id: 'classLinks', label: 'Trocas de turma', icon: GraduationCap, count: pendingClassLinks },
         { id: 'classes', label: 'Pedidos de novas turmas', icon: GraduationCap, count: classRequests.length },
         { id: 'users' as const, label: 'Contas de usuários', icon: UserRound },
       ],

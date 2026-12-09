@@ -34,6 +34,7 @@ export function ClassLinkAdminPanel({ user }: { user: User }) {
       setRefresh(value => value + 1)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível concluir a revisão.')
+      if (err instanceof Error && 'status' in err && err.status === 409) setRefresh(value => value + 1)
     } finally { setBusy(false) }
   }
 

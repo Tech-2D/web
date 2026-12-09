@@ -1,5 +1,6 @@
 import { ArrowRight, Bell, CalendarDays, ClipboardList, Columns3, ContactRound, KeyRound, MapPin, UserRound, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { usePendingClassLinks } from './classLink'
 import { collection, doc, getDoc, limit, onSnapshot, query, where } from './dataClient'
 import { isFeedbackCompleted } from './feedbackStatus'
 import { auth, db } from './firebase'
@@ -11,8 +12,10 @@ import { SiteOptionsButton } from './SiteOptionsButton'
 import { usePortalAvailability } from './portalAvailability'
 import type { AdminRole, Feedback } from './types'
 
-function AdminNavigationLink({ active }: { active: boolean }) {
+function AdminNavigationLink({ active, pendingClassLinks }: { active: boolean; pendingClassLinks?: number }) {
   const [hasPending, setHasPending] = useState(false)
+  const fetchedClassLinks = usePendingClassLinks(pendingClassLinks === undefined ? auth.currentUser : null)
+  const showPending = hasPending || (pendingClassLinks ?? fetchedClassLinks) > 0
 
   useEffect(() => {
     const account = auth.currentUser
@@ -36,8 +39,8 @@ function AdminNavigationLink({ active }: { active: boolean }) {
   }, [])
 
   return <a href={sitePaths.admin} aria-current={active ? 'page' : undefined}
-    aria-label={hasPending ? 'Administração, há pendências' : undefined}
-    className={hasPending ? 'site-navigation-admin-pending' : undefined}>
+    aria-label={showPending ? 'Administração, há pendências' : undefined}
+    className={showPending ? 'site-navigation-admin-pending' : undefined}>
     <KeyRound size={17} aria-hidden="true" />Administração
   </a>
 }
@@ -74,12 +77,13 @@ function ProfileCompletionReminder({ uid }: { uid: string }) {
   </aside>
 }
 
-export function SiteNavigation({ active, role, menu, notifications, showProfileReminder = true }: {
+export function SiteNavigation({ active, role, menu, notifications, showProfileReminder = true, pendingClassLinks }: {
   active?: 'agenda' | 'professores' | 'pegaki' | 'admin' | 'kanban' | 'profile'
   role?: AdminRole
   menu?: { open: boolean; onOpen: () => void; hasPending?: boolean }
   notifications?: { onOpen: () => void; count: number }
   showProfileReminder?: boolean
+  pendingClassLinks?: number
 }) {
   const panelLabel = role === 'representante' ? 'Representante' : null
   const { agenda: agendaEnabled, teachers: teachersEnabled } = usePortalAvailability()
@@ -95,7 +99,7 @@ export function SiteNavigation({ active, role, menu, notifications, showProfileR
           {teachersEnabled && <a href={sitePaths.professores} aria-current={active === 'professores' ? 'page' : undefined}><MapPin size={17} aria-hidden="true" />Professores</a>}
           <a href={sitePaths.pegaki} aria-current={active === 'pegaki' ? 'page' : undefined}><ClipboardList size={17} aria-hidden="true" />Notas</a>
           <a href={sitePaths.kanban} aria-current={active === 'kanban' ? 'page' : undefined}><Columns3 size={17} aria-hidden="true" />Kanban</a>
-          {role === 'superadmin' ? <AdminNavigationLink active={active === 'admin'} /> :
+          {role === 'superadmin' ? <AdminNavigationLink active={active === 'admin'} pendingClassLinks={pendingClassLinks} /> :
             panelLabel && <a href={sitePaths.admin} aria-current={active === 'admin' ? 'page' : undefined}><KeyRound size={17} aria-hidden="true" />{panelLabel}</a>}
         </div>
         <div className="site-navigation-actions">

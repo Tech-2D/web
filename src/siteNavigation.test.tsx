@@ -5,16 +5,38 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, expect, it, vi } from 'vitest'
 import { SiteNavigation } from './SiteNavigation'
 import { PortalAvailability } from './portalAvailability'
+import { classLinkRequest } from './classLink'
+import type { User } from 'firebase/auth'
 
-const { getDoc, account } = vi.hoisted(() => ({ getDoc: vi.fn(), account: { currentUser: null as { uid: string } | null } }))
+const { getDoc, account } = vi.hoisted(() => ({ getDoc: vi.fn(), account: { currentUser: null as { uid: string; getIdToken?: () => Promise<string> } | null } }))
 vi.mock('./firebase', async importOriginal => ({ ...await importOriginal<typeof import('./firebase')>(), auth: account }))
-vi.mock('./dataClient', async importOriginal => ({ ...await importOriginal<typeof import('./dataClient')>(), getDoc }))
+vi.mock('./dataClient', async importOriginal => ({ ...await importOriginal<typeof import('./dataClient')>(), getDoc, onSnapshot: () => () => {} }))
 
 afterEach(() => {
   cleanup()
   account.currentUser = null
   getDoc.mockReset()
+  vi.unstubAllGlobals()
   sessionStorage.clear()
+})
+
+it('flags pending class changes in administration and clears the alert after a decision', async () => {
+  const user = { uid: 'owner', getIdToken: async () => 'fixture' }
+  account.currentUser = user
+  const request = vi.fn()
+    .mockResolvedValueOnce(Response.json({ pending: 1 }))
+    .mockResolvedValueOnce(Response.json({}, { status: 503 }))
+    .mockResolvedValueOnce(Response.json({ ok: true }))
+    .mockResolvedValueOnce(Response.json({ pending: 0 }))
+  vi.stubGlobal('fetch', request)
+  render(<SiteNavigation active="agenda" role="superadmin" showProfileReminder={false} />)
+  const pending = await screen.findByRole('link', { name: 'Administração, há pendências' })
+  expect(pending.classList.contains('site-navigation-admin-pending')).toBe(true)
+  expect(request.mock.calls[0][0]).toMatch(/\/api\/admin\/class-links\?summary=1$/)
+  await classLinkRequest(user as User, true, { action: 'approve' })
+  await screen.findByRole('link', { name: 'Administração' })
+  expect(request.mock.calls[1][1].body).toBe(request.mock.calls[2][1].body)
+  expect(request).toHaveBeenCalledTimes(4)
 })
 
 it('connects all pages on the same origin and identifies the current page', () => {

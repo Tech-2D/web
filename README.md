@@ -8,6 +8,8 @@ Todas as áreas exigem login. O cadastro exige nome e sobrenome, uma turma do ca
 
 O perfil só aparece na comunidade depois de publicado com nome e sobrenome e turma vinculada. A pessoa pode abrir o próprio perfil mesmo que ainda precise completar os dados.
 
+Pedidos de troca de turma aparecem em Administração → Turmas e acessos → Trocas de turma. Enquanto houver pedidos, o cabeçalho e a navegação do painel sinalizam pendências.
+
 Consulte [a estrutura e a transição dos links antigos](docs/unificacao-site.md). Um único `npm run build` gera todo o site: `/` abre a agenda, `/professores/` abre os horários e `/notas/` abre a calculadora de notas.
 
 A calculadora de notas foi criada por Arakaki e integrada a partir de `Tech-2D/pegaki`. Sua [licença MIT](docs/pegaki/LICENSE) e [documentação original](docs/pegaki/README.md) estão preservadas. O código fica em `src/pegaki/`, incluindo os testes de cálculo e leitura do boletim. A página **Minhas notas** abre na turma padrão do portal e usa as disciplinas de sua grade. As notas são salvas automaticamente no caderno da conta por ano letivo. A importação das notas locais é explícita e os PDFs continuam no dispositivo.

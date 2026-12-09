@@ -5,7 +5,7 @@ import { FirebaseError } from 'firebase/app'
 import { ArrowRight, CalendarDays, ClipboardList, Columns3, Eye, EyeOff, MapPin, RefreshCw, ShieldAlert, ShieldOff } from 'lucide-react'
 import { auth } from './firebase'
 import { requestPasswordReset } from './passwordReset'
-import { API_BASE, retryTransientRead } from './apiBase'
+import { API_BASE, retryTransientRequest } from './apiBase'
 import { signOut } from './sessionActions'
 import { resetQueuedSession } from './queuedWrites'
 import { siteLogoUrl, sitePaths } from './sitePaths'
@@ -88,7 +88,7 @@ function PortalAccess({ user, children, teachersPage }: { user: User; children: 
         const token = await user.getIdToken()
         if (controller.signal.aborted || auth.currentUser?.uid !== user.uid) return
         const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15000)])
-        const response = await retryTransientRead(() => fetch(API_BASE + '/api/session/access' + (needsAgenda ? '?agenda=1' : '?portal=1'), {
+        const response = await retryTransientRequest(() => fetch(API_BASE + '/api/session/access' + (needsAgenda ? '?agenda=1' : '?portal=1'), {
           headers: { Authorization: 'Bearer ' + token },
           cache: 'no-store',
           redirect: 'error',
