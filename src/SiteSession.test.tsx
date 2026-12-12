@@ -120,7 +120,16 @@ it('keeps the direct Professores route closed until the session reports it enabl
 
   await screen.findByRole('heading', { name: 'A página Professores está indisponível' })
   expect(screen.queryByText('Grade de horários')).toBeNull()
-  expect(screen.getByRole('link', { name: 'Voltar à Agenda' })).toBeDefined()
+  expect(screen.getByRole('link', { name: 'Voltar à Agenda' }).getAttribute('href')).toBe('/')
   await act(async () => { window.dispatchEvent(new Event('focus')) })
   await screen.findByText('Grade de horários')
+})
+
+it('offers a direct link to Notas when Professores and Agenda are unavailable', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 204, headers: {
+    'X-Portal-Teachers': 'disabled', 'X-Portal-Agenda': 'disabled',
+  } })))
+  render(<SiteSession destination="Professores" teachersPage><p>Grade de horários</p></SiteSession>)
+  expect((await screen.findByRole('link', { name: 'Ir para Notas' })).getAttribute('href')).toBe('/notas/')
+  expect(screen.queryByText('Grade de horários')).toBeNull()
 })

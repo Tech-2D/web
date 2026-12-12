@@ -1,7 +1,7 @@
 html[data-site-restore-pending] body { display: none; }
 
 .site-entry, .site-entry-check { color: var(--text); background: var(--app-bg, var(--bg)); }
-.site-entry-check { min-height: 100dvh; display: grid; place-items: center; inline-size: 100%; padding: 1rem; }
+.site-entry-check { box-sizing: border-box; min-height: 100dvh; display: grid; place-items: center; inline-size: 100%; padding: 1rem; }
 .site-entry-check-card {
   display: grid;
   justify-items: center;
@@ -54,13 +54,25 @@ html[data-site-restore-pending] body { display: none; }
 .site-entry-check-brand { font-size: .8rem; font-weight: 800; color: var(--ink); }
 .site-entry-check-card p { margin: 0; font-size: 1rem; line-height: 1.45; }
 .site-access-state { box-sizing: border-box; width: min(100%, 25rem); gap: .7rem; padding: clamp(1.25rem, 5vw, 2rem); }
-.site-access-state-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: .85rem; background: var(--surface-alt); color: var(--accent); }
+.site-access-state-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: .85rem; background: var(--interface-subtle, var(--surface-alt)); color: var(--accent); }
 .site-access-state h1 { margin: 0; color: var(--text); font-size: clamp(1.25rem, 3.5vw, 1.65rem); line-height: 1.2; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .site-access-state p { color: var(--ink-soft); font-size: .9rem; }
 .site-access-state-actions { display: grid; justify-items: center; gap: .25rem; width: 100%; margin-top: .3rem; }
 .site-access-state-actions .site-entry-submit { width: 100%; padding: .6rem .75rem; margin: 0; font-size: .9rem; }
 .site-access-state-actions .site-entry-link { min-height: 44px; }
-.site-access-state button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.site-access-state :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.site-access-state-teachers {
+  justify-items: start;
+  gap: .875rem;
+  width: min(100%, 27rem);
+  text-align: start;
+}
+.site-access-state-teachers h1 { max-inline-size: 22ch; text-wrap: balance; }
+.site-access-state-teachers .site-access-state-actions { justify-items: start; margin-top: .5rem; }
+.site-access-state-teachers .site-entry-submit { width: auto; padding-inline: 1rem; }
+@media (max-width: 420px) {
+  .site-access-state-teachers .site-entry-submit { width: 100%; }
+}
 .site-session-loading p { font-weight: 650; }
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion="reduzido"]) .site-session-mascot img { animation: site-session-d2 2s ease-in-out infinite; }
@@ -107,8 +119,9 @@ html[data-site-restore-pending] body { display: none; }
 .site-entry-password input { padding-inline-end: 3rem; }
 .site-entry-password button { position: absolute; inset: 2px 2px 2px auto; display: grid; place-items: center; width: 44px; background: transparent; color: var(--ink); border: 0; cursor: pointer; }
 .site-entry-card :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.site-entry-submit { display: flex; justify-content: center; gap: .7rem; align-items: center; min-height: 46px; margin-top: .35rem; border-radius: .6rem; border: 0; color: var(--accent-contrast); background: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
-.site-entry-submit:hover { background: var(--accent-hover); }
+.site-entry-submit, a.site-entry-submit:visited { box-sizing: border-box; color: var(--interface-on-accent, var(--accent-contrast, #fff)); }
+.site-entry-submit { display: flex; justify-content: center; gap: .7rem; align-items: center; min-height: 46px; margin-top: .35rem; border-radius: .6rem; border: 0; background: var(--interface-accent, var(--accent)); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.site-entry-submit:hover { background: var(--accent-hover, var(--interface-accent, var(--accent))); }
 .site-entry-card button:disabled { opacity: .65; cursor: wait; }
 .site-entry-card small { color: var(--ink-soft); }
 .site-entry-error { color: var(--text); padding-inline-start: .7rem; border-inline-start: 3px solid #ce474e; }

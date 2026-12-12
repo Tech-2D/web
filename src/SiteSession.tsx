@@ -153,10 +153,10 @@ function PortalAccess({ user, children, teachersPage }: { user: User; children: 
 
   if (status === 'allowed') {
     if (teachersPage && !availability.teachers) return <main className="site-entry-check">
-      <section className="site-entry-check-card site-access-state" aria-labelledby="teachers-unavailable">
+      <section className="site-entry-check-card site-access-state site-access-state-teachers" aria-labelledby="teachers-unavailable">
         <span className="site-access-state-icon" aria-hidden="true"><MapPin size={26} /></span>
         <h1 id="teachers-unavailable">A página Professores está indisponível</h1>
-        <p>Os demais recursos do portal continuam disponíveis.</p>
+        <p>{availability.agenda ? 'Você pode consultar as atividades na Agenda.' : 'Você pode consultar suas notas enquanto isso.'}</p>
         <div className="site-access-state-actions">
           <a className="site-entry-submit" href={availability.agenda ? sitePaths.agenda : sitePaths.pegaki}>
             {availability.agenda ? 'Voltar à Agenda' : 'Ir para Notas'} <ArrowRight size={17} aria-hidden="true" />
