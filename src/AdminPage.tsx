@@ -1,4 +1,6 @@
-import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { type FormEvent, type MouseEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { adminTabUrl, readAdminTab } from './adminRoute'
+import type { AdminTabId } from './adminSections'
 import { createPortal } from 'react-dom'
 import { Archive, ArrowLeft, ArrowRight, Bell, Calendar, CalendarClock, CalendarDays, ChartNoAxesCombined, Check, ChevronDown, Database, DoorOpen, Edit3, ExternalLink, FileJson, GraduationCap, History, Info, Lightbulb, ListChecks, LoaderCircle, LogOut, Megaphone, MessageSquarePlus, MessageSquareText, Plus, Paperclip, Repeat2, ShieldCheck, Sparkles, Trash2, UserCheck, UserRound, Users, X, type LucideIcon } from 'lucide-react'
 import { onAuthStateChanged, reload, sendEmailVerification, type User } from 'firebase/auth'
@@ -61,15 +63,14 @@ type AdminPageProps = {
   onReturnToCalendar: () => void
 }
 
-type AdminTabId = 'activities' | 'recurrences' | 'retention' | 'notices' | 'suggestions'
-  | 'representatives' | 'administrators' | 'classes' | 'updates' | 'feedback' | 'storage' | 'access' | 'assistant' | 'users' | 'schedules' | 'scheduleImport' | 'teachersAvailability' | 'recovery' | 'yearReset' | 'classLinks' | 'agendaClosure'
-
 type AdminSection = {
   id: string
   label: string
   icon: LucideIcon
   tabs: { id: AdminTabId; label: string; icon: LucideIcon; count?: number }[]
 }
+
+const representativeTabs = new Set<AdminTabId>(['activities', 'recurrences', 'notices', 'suggestions', 'retention'])
 
 const adminDescriptions: Record<AdminTabId, string> = {
   activities: 'Cadastre e edite os compromissos que aparecem na Agenda.',
@@ -122,7 +123,8 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
   const [updateBody, setUpdateBody] = useState('')
   const [updateFeedbackId, setUpdateFeedbackId] = useState('')
   const [adminSearch, setAdminSearch] = useState('')
-  const [adminTab, setAdminTab] = useState<AdminTabId>('activities')
+  const [requestedTab, setRequestedTab] = useState(() => readAdminTab(window.location.pathname) ?? 'activities')
+  const adminTab = profile?.role === 'superadmin' || representativeTabs.has(requestedTab) ? requestedTab : 'activities'
   const [navigationOpen, setNavigationOpen] = useState(false)
   const [groupOverride, setGroupOverride] = useState<{ tab: AdminTabId; group: string | null }>()
   const panelTitle = useRef<HTMLHeadingElement>(null)
@@ -176,7 +178,6 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
       const currentRequest = ++requestId
       setUser(currentUser)
       setProfile(null)
-      setAdminTab('activities')
       setFormOpen(false)
       setEditing(null)
       setSelectedFiles([])
@@ -220,10 +221,19 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
   }, [])
 
   useEffect(() => {
+    function syncTab() {
+      setRequestedTab(readAdminTab(window.location.pathname) ?? 'activities')
+      setGroupOverride(undefined)
+      setNavigationOpen(false)
+    }
+    window.addEventListener('popstate', syncTab)
+    return () => window.removeEventListener('popstate', syncTab)
+  }, [])
+
+  useEffect(() => {
     if (!quickCreateDate || !profile) return
     if (!canCreateForSelectedClass(profile, publicTurmaId)) return
     if (profile.role === 'superadmin' && publicTurmaId) setManagedTurma(publicTurmaId)
-    setAdminTab('activities')
     setEditing(null)
     setForm({ ...emptyForm, date: quickCreateDate })
     setSelectedFiles([])
@@ -241,7 +251,6 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
     if (!quickEditActivity || !canEditCalendarActivity(profile, quickEditActivity)) return
     const activity = quickEditActivity
     if (activity.turmaId) setManagedTurma(activity.turmaId)
-    setAdminTab('activities')
     setEditing(activity)
     setForm({ title: activity.title, description: activity.description, type: activity.type, subject: activity.subject ?? null, date: activity.date, time: activity.time })
     setSelectedFiles([])
@@ -599,7 +608,7 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
           createdBy: user?.uid,
           createdAt: serverTimestamp(),
         })
-        setAdminTab('recurrences')
+        openPanelTab('recurrences')
         setNotice('Repetição salva. As ocorrências aparecem após a próxima execução da automação.')
       } else if (editing) {
         await updateDoc(doc(db, 'activities', editing.id), { ...payload, updatedAt: serverTimestamp() })
@@ -892,10 +901,21 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
     if (jumpToPendingClass && tab === 'suggestions' && !pendingSuggestions.length && otherSuggestionClasses.length) {
       setManagedTurma(otherSuggestionClasses[0])
     }
-    setAdminTab(tab)
+    const href = adminTabUrl(tab)
+    if (window.location.pathname !== href) {
+      const depth = window.history.state?.agendaPanelDepth
+      window.history.pushState(typeof depth === 'number' ? { agendaPanelDepth: depth + 1 } : null, '', href)
+    }
+    setRequestedTab(tab)
     setGroupOverride(undefined)
     setNavigationOpen(false)
     requestAnimationFrame(() => panelTitle.current?.focus())
+  }
+
+  function followPanelLink(event: MouseEvent<HTMLAnchorElement>, tab: AdminTabId, jumpToPendingClass = false) {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    openPanelTab(tab, jumpToPendingClass)
   }
 
   return (
@@ -1002,11 +1022,12 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
                         <ChevronDown size={15} className="admin-nav-chevron" aria-hidden="true" />
                       </button></h2>
                       <ul id={`admin-nav-${id}`} hidden={!expanded}>{tabs.map(({ icon: TabIcon, ...tab }) => (
-                        <li key={tab.id}><button type="button" aria-current={tab.id === activeTab.id ? 'true' : undefined} onClick={() => openPanelTab(tab.id)}>
+                        <li key={tab.id}><a href={adminTabUrl(tab.id)} aria-current={tab.id === activeTab.id ? 'page' : undefined}
+                          onClick={event => followPanelLink(event, tab.id)}>
                           <TabIcon size={16} aria-hidden="true" />
                           <span>{tab.label}</span>
                           {!!tab.count && <span className="admin-pending-count" aria-label={`${tab.count} pendentes`}>{tab.count}</span>}
-                        </button></li>
+                        </a></li>
                       ))}</ul>
                     </div>
                   })}
@@ -1021,10 +1042,10 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
               {pendingActions.length > 0 && <section className="admin-pending-actions interface-panel" aria-labelledby="admin-pending-heading">
                 <h2 id="admin-pending-heading"><Bell size={17} aria-hidden="true" /> Pendências para revisar</h2>
                 <ul>{pendingActions.map(tab => (
-                  <li key={tab.id}><button type="button" onClick={() => openPanelTab(tab.id, true)}>
+                  <li key={tab.id}><a href={adminTabUrl(tab.id)} onClick={event => followPanelLink(event, tab.id, true)}>
                     <tab.icon size={16} aria-hidden="true" /><span className="admin-pending-label">{tab.label}</span><span className="admin-pending-count" aria-label={`${tab.count} pendentes`}>{tab.count}</span>
                     <ArrowRight size={15} aria-hidden="true" />
-                  </button></li>
+                  </a></li>
                 ))}</ul>
               </section>}
 

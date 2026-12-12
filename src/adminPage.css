@@ -59,12 +59,12 @@
 .admin-page-nav .admin-nav-group-toggle { padding-inline: .65rem; font-weight: 750; }
 .admin-nav-group-toggle[data-current] { color: var(--ink); background: var(--interface-subtle); }
 .admin-nav-group-toggle[aria-expanded="true"] > .admin-nav-chevron { transform: rotate(180deg); }
-.admin-page-nav li button { padding-inline-start: .65rem; }
-.admin-page-nav button > svg { color: var(--ink-soft); }
-.admin-page-nav button[aria-current="true"] > svg { color: var(--interface-accent); }
-.admin-page-nav button > span:not(.admin-pending-count), .admin-pending-label { flex: 1; min-width: 0; }
+.admin-page-nav li a { padding-inline-start: .65rem; }
+.admin-page-nav :is(button, a) > svg { color: var(--ink-soft); }
+.admin-page-nav a[aria-current="page"] > svg { color: var(--interface-accent); }
+.admin-page-nav :is(button, a) > span:not(.admin-pending-count), .admin-pending-label { flex: 1; min-width: 0; }
 .admin-page-nav :is(button, a):hover { background: var(--surface-alt); color: var(--ink); }
-.admin-page-nav button[aria-current="true"] {
+.admin-page-nav a[aria-current="page"] {
   background: var(--interface-subtle);
   color: var(--ink);
   border-inline-start: 3px solid var(--interface-accent);
@@ -96,7 +96,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: .375rem;
 }
-.admin-pending-actions button, .admin-class-pending button {
+.admin-pending-actions a, .admin-class-pending button {
   display: flex;
   align-items: center;
   gap: .5rem;
@@ -109,10 +109,11 @@
   cursor: pointer;
   text-align: start;
   font-size: .8rem;
+  text-decoration: none;
 }
-.admin-pending-actions button { width: 100%; }
-.admin-pending-actions button svg { flex: none; color: var(--ink); }
-:is(.admin-pending-actions, .admin-class-pending) button:hover { border-color: var(--interface-accent); background: var(--surface-alt); }
+.admin-pending-actions a { width: 100%; }
+.admin-pending-actions a svg { flex: none; color: var(--ink); }
+:is(.admin-pending-actions a, .admin-class-pending button):hover { border-color: var(--interface-accent); background: var(--surface-alt); }
 .admin-pending-count {
   flex: none;
   min-width: 1.35rem;

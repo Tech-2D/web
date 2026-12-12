@@ -1,9 +1,23 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { adminSectionPaths } from './src/adminSections'
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), {
+    name: 'admin-pages',
+    apply: 'build',
+    generateBundle: {
+      order: 'post',
+      handler(_, bundle) {
+        const entry = bundle['admin/index.html']
+        if (entry?.type !== 'asset') this.error('Entrada do painel administrativo ausente.')
+        for (const path of Object.values(adminSectionPaths)) {
+          this.emitFile({ type: 'asset', fileName: `admin/${path}/index.html`, source: entry.source })
+        }
+      },
+    },
+  }],
   base: process.env.PAGES_BASE_PATH ? `${process.env.PAGES_BASE_PATH.replace(/\/$/, '')}/` : '/',
   build: {
     rollupOptions: { input: { agenda: 'index.html', profile: 'perfil/index.html', admin: 'admin/index.html', professores: 'professores/index.html', notas: 'notas/index.html', signature: 'assinatura/index.html' } },

@@ -394,7 +394,7 @@ function App({ user: calendarUser, session, onClassSaved }: {
   }
 
   const openAdmin = () => {
-    window.history.pushState({ fromAgendaCalendar: true }, '', sitePaths.admin)
+    window.history.pushState({ agendaPanelDepth: 1 }, '', sitePaths.admin)
     setDayPreview(null)
     setAdminOpen(true)
     window.scrollTo(0, 0)
@@ -436,7 +436,7 @@ function App({ user: calendarUser, session, onClassSaved }: {
 
   const closeAdmin = () => {
     if (!agendaEnabled) window.location.assign(sitePaths.kanban)
-    else if (window.history.state?.fromAgendaCalendar) window.history.back()
+    else if (window.history.state?.agendaPanelDepth) window.history.go(-window.history.state.agendaPanelDepth)
     else window.location.assign(sitePaths.agenda)
   }
 

@@ -10,6 +10,8 @@ O perfil só aparece na comunidade depois de publicado com nome e sobrenome e tu
 
 Pedidos de troca de turma aparecem em Administração → Turmas e acessos → Trocas de turma. Enquanto houver pedidos, o cabeçalho e a navegação do painel sinalizam pendências.
 
+Cada opção do painel tem um endereço direto que pode ser copiado, aberto em outra aba ou recarregado. Por exemplo, [Trocas de turma](https://tech-2d.github.io/web/admin/turmas-e-acessos/trocas-de-turma/) e [Virada de ano](https://tech-2d.github.io/web/admin/manutencao/virada-de-ano/) continuam exigindo acesso de administrador geral.
+
 Consulte [a estrutura e a transição dos links antigos](docs/unificacao-site.md). Um único `npm run build` gera todo o site: `/` abre a agenda, `/professores/` abre os horários e `/notas/` abre a calculadora de notas.
 
 A calculadora de notas foi criada por Arakaki e integrada a partir de `Tech-2D/pegaki`. Sua [licença MIT](docs/pegaki/LICENSE) e [documentação original](docs/pegaki/README.md) estão preservadas. O código fica em `src/pegaki/`, incluindo os testes de cálculo e leitura do boletim. A página **Minhas notas** abre na turma padrão do portal e usa as disciplinas de sua grade. As notas são salvas automaticamente no caderno da conta por ano letivo. A importação das notas locais é explícita e os PDFs continuam no dispositivo.
