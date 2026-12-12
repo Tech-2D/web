@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { confirmAction } from './confirmAction'
 import { onAuthStateChanged, signInWithEmailAndPassword, type User } from 'firebase/auth'
 import { signOut } from './sessionActions'
 import { Columns3, LayoutPanelLeft, LockKeyhole, LogOut, Plus, Search, Settings2, Users } from 'lucide-react'
@@ -18,6 +19,7 @@ import './kanban.css'
 export default function KanbanPage({ activities, refreshKey = 0 }: { activities: Activity[]; refreshKey?: number }) {
   const [user, setUser] = useState<User | null>(null)
   const [checked, setChecked] = useState(false)
+  const [signOutError, setSignOutError] = useState('')
   const [invite,setInvite]=useState(()=>kanbanInvite(window.location.hash))
   const [mode,setMode]=useState<'personal'|'shared'>(()=>kanbanInvite(window.location.hash) ? 'shared' : 'personal')
   useEffect(() => onAuthStateChanged(auth, account => { setUser(account); setChecked(true) }), [])
@@ -36,8 +38,12 @@ export default function KanbanPage({ activities, refreshKey = 0 }: { activities:
     <div className="portal-toolbar interface-panel">
       <div className="portal-toolbar-heading">
         <PageHeading icon={Columns3} title="Kanban" />
-        {user && <div className="kb-account"><span><LockKeyhole size={14} aria-hidden="true" />{user.email || 'Sua conta'}</span><button className="kb-link" onClick={()=>void signOut(auth).catch(()=>window.alert('Não foi possível sair. Tente novamente.'))}><LogOut size={14} aria-hidden="true" />Sair</button></div>}
+        {user && <div className="kb-account"><span><LockKeyhole size={14} aria-hidden="true" />{user.email || 'Sua conta'}</span><button className="kb-link" onClick={() => {
+          setSignOutError('')
+          void signOut(auth).catch(() => setSignOutError('Não foi possível sair. Tente novamente.'))
+        }}><LogOut size={14} aria-hidden="true" />Sair</button></div>}
       </div>
+      {signOutError && <p className="kb-error" role="alert">{signOutError}</p>}
       {user && <div className="portal-tool-row">
         <div className="kb-tabs interface-segments" role="group" aria-label="Tipo de quadro">
           <button type="button" aria-pressed={mode === 'personal'} onClick={() => setMode('personal')}><LockKeyhole size={15} aria-hidden="true" /> Pessoais</button>
@@ -130,13 +136,18 @@ function Workspace({user,activities,refreshKey}:{user:User;activities:Activity[]
     }
   }
   async function changeBoard(next:KanbanBoard) {return workspace ? save(replaceBoard(workspace.boards,next)) : false}
-  function refresh() {
+  async function refresh() {
     if(workspace && queuedDocument(doc(db,'personalKanban',user.uid))?.pending){setError('Aguarde a fila de salvamento antes de recarregar.');return}
-    if (editor && !window.confirm('Recarregar e descartar as alterações ainda não salvas deste formulário?')) return
+    if (editor && !await confirmAction({
+      title: 'Descartar alterações do formulário?', confirmLabel: 'Descartar e atualizar', danger: true,
+    })) return
     setEditor(null);setReload(n=>n+1)
   }
   async function removeBoard() {
-    if (!workspace || !board || !window.confirm(`Excluir o quadro “${board.name}” e suas ${board.tasks.length} tarefas? Esta ação não pode ser desfeita.`)) return
+    if (!workspace || !board || !await confirmAction({
+      title: `Excluir o quadro “${board.name}”?`, description: `As tarefas do quadro (${board.tasks.length}) também serão excluídas definitivamente.`,
+      confirmLabel: 'Excluir quadro', danger: true,
+    })) return
     if (await save(workspace.boards.filter(b=>b.id!==board.id))) setEditor(null)
   }
   if (loading) return <div className="kb-state" role="status">Carregando seus quadros…</div>
@@ -165,7 +176,11 @@ function Workspace({user,activities,refreshKey}:{user:User;activities:Activity[]
         const next=editor.board ? {...editor.board,name,color,compact} : createBoard(name,template,color)
         if (await save(editor.board ? replaceBoard(workspace.boards,next) : [...workspace.boards,next])) {setSelected(next.id);setEditor(null)}
       }}/> : editor.kind==='column' && board ? <ColumnForm key={editor.column?.id || 'new'} column={editor.column} disabled={disabled} onDelete={async()=>{
-        try {const next=removeColumn(board,editor.column!.id);if(window.confirm(`Excluir a coluna “${editor.column!.name}”?`) && await changeBoard(next))setEditor(null)} catch(e){setError((e as Error).message)}
+        try {
+          const next = removeColumn(board, editor.column!.id)
+          if (await confirmAction({ title: `Excluir a coluna “${editor.column!.name}”?`, confirmLabel: 'Excluir coluna', danger: true })
+            && await changeBoard(next)) setEditor(null)
+        } catch(e) { setError((e as Error).message) }
       }} onSave={async column=>{if(await changeBoard({...board,columns:editor.column ? board.columns.map(c=>c.id===column.id ? column : c) : [...board.columns,column]}))setEditor(null)}}/> : editor.kind==='task' && board ? <TaskForm activities={activities} files={{scope:'personal',board:board.id}} key={editor.task?.id || 'new'} task={editor.task} columnId={editor.columnId} columns={board.columns} disabled={disabled} onDelete={async()=>{const saved=await changeBoard({...board,tasks:board.tasks.filter(t=>t.id!==editor.task!.id)});if(saved)setEditor(null);return saved}} onSave={async task=>{if(await changeBoard({...board,tasks:editor.task ? board.tasks.map(t=>t.id===task.id ? task : t) : [...board.tasks,task]}))setEditor(null)}}/> : null}
     </EditorDialog>}
   </>

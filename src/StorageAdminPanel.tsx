@@ -1,3 +1,4 @@
+import { confirmAction } from './confirmAction'
 import { useEffect, useState } from 'react'
 import { Download, HardDrive, LoaderCircle, RefreshCw, Trash2 } from 'lucide-react'
 import { auth } from './firebase'
@@ -78,7 +79,11 @@ export function StorageAdminPanel() {
 
   async function remove(file: StoredFile) {
     const name = file.key.split('/').at(-1) || file.key
-    if (!window.confirm(`Excluir definitivamente “${name}” do R2? O anexo também sairá da atividade, se ainda estiver vinculado.`)) return
+    if (!await confirmAction({
+      title: `Excluir “${name}” definitivamente?`,
+      description: 'O anexo também sairá da atividade, se ainda estiver vinculado.',
+      confirmLabel: 'Excluir arquivo', danger: true,
+    })) return
     setWorkingKey(file.key)
     setError('')
     setNotice('')

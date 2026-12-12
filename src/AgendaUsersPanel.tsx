@@ -3,6 +3,7 @@ import type { User } from 'firebase/auth'
 import { ArrowLeft, ChartNoAxesCombined, RefreshCw, ShieldBan, ShieldCheck } from 'lucide-react'
 import { API_BASE } from './apiBase'
 import { auth } from './firebase'
+import { confirmAction } from './confirmAction'
 
 type AgendaAccount = { uid: string; email: string | null; lastVisitDay: string | null; protected: boolean; blocked: boolean; blockId: string | null; blockedUntil: string | null }
 type Block = { id: string; label: string; createdAt: string; expiresAt: string }
@@ -176,16 +177,19 @@ export function AgendaUsersPanel({ user }: { user: User }) {
     }
   }
 
-  function block(kind: 'email' | 'uid', value: string, label = value) {
+  async function block(kind: 'email' | 'uid', value: string, label = value) {
     if (!validDuration) { setError('Escolha uma duração entre 1 minuto e 365 dias.'); return }
     const end = date.format(new Date(Date.now() + durationSeconds * 1000))
-    if (window.confirm('Bloquear o acesso de ' + label + ' a todo o portal até ' + end + '?')) {
+    if (await confirmAction({
+      title: 'Bloquear conta?', description: `${label} perderá o acesso a todo o portal até ${end}.`,
+      confirmLabel: 'Bloquear conta', danger: true,
+    })) {
       void changeAccess({ action:'block', kind, value, durationSeconds })
     }
   }
 
-  function unblock(id: string, label: string) {
-    if (window.confirm('Remover o bloqueio de ' + label + '?')) void changeAccess({ action: 'unblock', id })
+  async function unblock(id: string, label: string) {
+    if (await confirmAction({ title: `Desbloquear ${label}?`, confirmLabel: 'Desbloquear conta' })) void changeAccess({ action: 'unblock', id })
   }
 
   function searchUsers(event: FormEvent) {

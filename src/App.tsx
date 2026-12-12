@@ -1,5 +1,6 @@
 import { Component, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { createPortal } from 'react-dom'
+import { confirmPendingNavigation, navigateFromPortal } from './portalNavigation'
 import { BookOpen, Calendar, CalendarClock, CalendarDays, Check, ChevronLeft, ChevronRight, DoorOpen, ExternalLink, LayoutGrid, Lightbulb, LoaderCircle, Plus, StickyNote, UsersRound, X } from 'lucide-react'
 import { onAuthStateChanged, signInWithEmailAndPassword, type User } from 'firebase/auth'
 import { signOut } from './sessionActions'
@@ -256,7 +257,7 @@ function App({ user: calendarUser, session, onClassSaved }: {
   }, [])
 
   const openMenuDialog = useCallback((id: NonNullable<ReturnType<typeof readAgendaMenuDialog>>) => {
-    if (id === 'profiles') { window.location.assign(sitePaths.profile); return }
+    if (id === 'profiles') { void navigateFromPortal(sitePaths.profile); return }
     if (id === 'notifications') {
       setNotificationsOpenedFrom(turmaId ? readLastSeen(turmaId) : 0)
       setNotificationsOpen(true)
@@ -435,9 +436,9 @@ function App({ user: calendarUser, session, onClassSaved }: {
   }
 
   const closeAdmin = () => {
-    if (!agendaEnabled) window.location.assign(sitePaths.kanban)
+    if (!agendaEnabled) void navigateFromPortal(sitePaths.kanban)
     else if (window.history.state?.agendaPanelDepth) window.history.go(-window.history.state.agendaPanelDepth)
-    else window.location.assign(sitePaths.agenda)
+    else void navigateFromPortal(sitePaths.agenda)
   }
 
   const menuAction = (action: () => void) => () => {
@@ -472,7 +473,7 @@ function App({ user: calendarUser, session, onClassSaved }: {
   function openGuideFeature(feature: GuideFeature) {
     setDocsOpen(false)
     const option = menuSections.flatMap(section => section.items).find(option => option.id === feature)
-    if (option?.href) window.location.assign(option.href)
+    if (option?.href) void navigateFromPortal(option.href)
     else option?.onClick?.()
   }
 
@@ -803,7 +804,9 @@ class DialogLoadBoundary extends Component<{ children: ReactNode }, { failed: bo
     if (!this.state.failed) return this.props.children
     return <div className="modal-backdrop" role="alert"><div className="state-card">
       <DoorOpen /><p>Não foi possível carregar esta tela. Confira a conexão e atualize a página.</p>
-      <button type="button" className="primary-button compact" onClick={() => window.location.reload()}>Atualizar página</button>
+      <button type="button" className="primary-button compact" onClick={async () => {
+        if (await confirmPendingNavigation()) window.location.reload()
+      }}>Atualizar página</button>
     </div></div>
   }
 }

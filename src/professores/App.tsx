@@ -1,3 +1,5 @@
+import { confirmAction } from '../confirmAction'
+import { navigateFromPortal } from '../portalNavigation'
 import { type ChangeEvent, FormEvent, lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import {
   ArrowRight,
@@ -347,7 +349,7 @@ function App() {
           onClose={() => setMenuOpen(false)}
           shortcuts={menuShortcuts}
           onReorder={ids => { setMenuShortcuts(ids); storeMenuShortcuts(ids) }}
-          onOpenMoreOptions={() => window.location.assign(agendaMenuUrl('options'))}
+          onOpenMoreOptions={() => void navigateFromPortal(agendaMenuUrl('options'))}
           localLinks={<>
             <a href="#inicio" onClick={() => setMenuOpen(false)}><Search size={18} /> Buscar professores</a>
             {!menuShortcuts.includes('settings') && <button type="button" onClick={() => { setMenuOpen(false); setConfigOpen(true) }}><Settings size={18} /> Configurações <span className="menu-current-theme">{THEME_LABELS[theme]}</span></button>}
@@ -612,7 +614,7 @@ function AdminDialog({ schedules, user, isAdmin, canViewAccess, authChecked, onC
   }
 
   async function removeSchedule(schedule: Schedule) {
-    if (!window.confirm(`Excluir o horário de ${schedule.professor}?`)) return
+    if (!await confirmAction({ title: `Excluir o horário de ${schedule.professor}?`, confirmLabel: 'Excluir horário', danger: true })) return
     try {
       await deleteDoc(doc(db, 'schedules', schedule.id))
       await invalidateCatalog('schedules')

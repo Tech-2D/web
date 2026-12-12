@@ -1,3 +1,4 @@
+import { confirmAction } from './confirmAction'
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Check, ChevronLeft, ChevronRight, Edit3, LoaderCircle, Plus, Trash2, Upload, UserRound, X } from 'lucide-react'
 import { addDoc, collection, deleteDoc, doc, onSnapshot, query, serverTimestamp, updateDoc, writeBatch } from './dataClient'
@@ -82,7 +83,7 @@ export function SchedulesAdminPanel({ view, classNames }: { view: 'schedules' | 
   }
 
   async function removeSchedule(schedule: Schedule) {
-    if (busy || !window.confirm(`Excluir o horário de ${schedule.professor}?`)) return
+    if (busy || !await confirmAction({ title: `Excluir o horário de ${schedule.professor}?`, confirmLabel: 'Excluir horário', danger: true })) return
     setBusy(true)
     try {
       await deleteDoc(doc(db, 'schedules', schedule.id))

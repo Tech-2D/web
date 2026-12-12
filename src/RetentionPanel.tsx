@@ -1,3 +1,4 @@
+import { confirmAction } from './confirmAction'
 import { type FormEvent, useEffect, useState } from 'react'
 import { doc, onSnapshot, serverTimestamp, setDoc } from './dataClient'
 import { db } from './firebase'
@@ -33,7 +34,11 @@ export function RetentionPanel({ turmaId, userId, activityDates }: Props) {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!validDays) return
-    if (enabled && !window.confirm(`Ativar o expurgo de ${turmaId}? Após 24 horas, atividades com mais de ${days} dias sairão da Agenda. ${estimate} atividade(s) atual(is) já se enquadram. As atividades e seus anexos serão excluídos definitivamente.`)) return
+    if (enabled && !await confirmAction({
+      title: `Ativar a exclusão de atividades antigas de ${turmaId}?`,
+      description: `Após 24 horas, as atividades com mais de ${days} dias e seus anexos serão excluídos definitivamente. Atividades que já se enquadram: ${estimate}.`,
+      confirmLabel: 'Ativar exclusão automática', danger: true,
+    })) return
     setSaving(true)
     setMessage('')
     try {

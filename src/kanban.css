@@ -163,19 +163,3 @@
   .kb-card-open { padding-block-start: 45px; }
   .kb-selection-bar :is(select, button) { min-block-size: 44px; }
 }
-
-.kb-card-delete-dialog {
-  width: min(24rem, calc(100% - 2rem));
-  margin: auto;
-  padding: 1.2rem;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--paper);
-  color: var(--text);
-  box-shadow: var(--shadow);
-}
-.kb-card-delete-dialog::backdrop { background: #101c346e; }
-.kb-card-delete-dialog h2 { margin: 0; font-size: 1.05rem; }
-.kb-card-delete-dialog p { margin: .65rem 0 1rem; line-height: 1.5; overflow-wrap: anywhere; }
-.kb-card-delete-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
-.kb-card-delete-actions button { min-block-size: 40px; }

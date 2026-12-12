@@ -1,3 +1,4 @@
+import { confirmAction } from './confirmAction'
 import { useEffect, useState } from 'react'
 import { CalendarDays, Download, FileText, Link2, Paperclip, Trash2, Upload, X } from 'lucide-react'
 import { formatAttachmentSize, validateAttachment } from './attachments'
@@ -72,7 +73,7 @@ export function KanbanFiles({scope, board, task}: FileTarget) {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
   async function remove(file: StudyFile) {
-    if (!window.confirm('Remover o arquivo “' + file.name + '” deste cartão?')) return
+    if (!await confirmAction({ title: `Remover “${file.name}” deste cartão?`, confirmLabel: 'Remover arquivo', danger: true })) return
     await requestFile({scope, board, task}, 'DELETE', file)
     setFiles(list => list.filter(item => item.id !== file.id))
   }

@@ -2,6 +2,7 @@ import { type FormEvent, type MouseEvent, useEffect, useMemo, useRef, useState }
 import { adminTabUrl, readAdminTab } from './adminRoute'
 import type { AdminTabId } from './adminSections'
 import { createPortal } from 'react-dom'
+import { confirmAction } from './confirmAction'
 import { Archive, ArrowLeft, ArrowRight, Bell, Calendar, CalendarClock, CalendarDays, ChartNoAxesCombined, Check, ChevronDown, Database, DoorOpen, Edit3, ExternalLink, FileJson, GraduationCap, History, Info, Lightbulb, ListChecks, LoaderCircle, LogOut, Megaphone, MessageSquarePlus, MessageSquareText, Plus, Paperclip, Repeat2, ShieldCheck, Sparkles, Trash2, UserCheck, UserRound, Users, X, type LucideIcon } from 'lucide-react'
 import { onAuthStateChanged, reload, sendEmailVerification, type User } from 'firebase/auth'
 import { signOut } from './sessionActions'
@@ -544,7 +545,7 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
   }
 
   async function removeExistingAttachment(attachmentId: string) {
-    if (!editing || !window.confirm('Remover este anexo da atividade?')) return
+    if (!editing || !await confirmAction({ title: 'Remover este anexo?', confirmLabel: 'Remover anexo', danger: true })) return
     setBusy(true)
     setSaveError('')
     try {
@@ -661,7 +662,11 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
   }
 
   async function removeRecurrence(item: RecurringActivity) {
-    if (busy || !window.confirm(`Excluir a repetição "${item.title}"? As ocorrências de hoje em diante serão removidas. As anteriores permanecerão no histórico.`)) return
+    if (busy || !await confirmAction({
+      title: `Excluir a repetição “${item.title}”?`,
+      description: 'As ocorrências de hoje em diante serão removidas. As anteriores permanecem no histórico.',
+      confirmLabel: 'Excluir repetição', danger: true,
+    })) return
     setBusy(true)
     try {
       await deleteRecurrence(item)
@@ -675,7 +680,7 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
   }
 
   async function removeActivity(activity: Activity) {
-    if (!window.confirm(`Excluir "${activity.title}"?`)) return
+    if (!await confirmAction({ title: `Excluir “${activity.title}”?`, confirmLabel: 'Excluir atividade', danger: true })) return
     try {
       if (activity.attachments?.length) await deleteActivityWithAttachments(activity.id)
       else await deleteDoc(doc(db, 'activities', activity.id))
@@ -785,7 +790,7 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
   }
 
   async function discardFeedback(item: Feedback) {
-    if (!window.confirm('Remover este comentário da lista?')) return
+    if (!await confirmAction({ title: 'Remover este comentário?', confirmLabel: 'Remover comentário', danger: true })) return
     try {
       await deleteDoc(doc(db, 'feedback', item.id))
     } catch {

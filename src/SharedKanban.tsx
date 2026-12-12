@@ -1,3 +1,4 @@
+import { confirmAction } from './confirmAction'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { User } from 'firebase/auth'
 import type { Activity } from './types'
@@ -84,7 +85,17 @@ export function SharedKanban({user,invite,activities}:{user:User;invite:string |
   },[selected,user.uid,refresh,setEditor])
   const confirmed=current?.board.id===selected ? current : null
   const board=confirmed?.board,owner=confirmed?.ownerId===user.uid,disabled=busy || opening || stale
-  function reload(){if(current && queuedDocument(doc(db,'sharedKanban',current.board.id))?.pending){setError('Revise a fila de salvamento antes de recarregar este quadro.');return}if(editor && !window.confirm('Descartar o formulário não salvo e atualizar o quadro?'))return;setEditor(null);setRefresh(n=>n+1)}
+  async function reload() {
+    if (current && queuedDocument(doc(db, 'sharedKanban', current.board.id))?.pending) {
+      setError('Revise a fila de salvamento antes de recarregar este quadro.')
+      return
+    }
+    if (editor && !await confirmAction({
+      title: 'Descartar alterações do formulário?', confirmLabel: 'Descartar e atualizar', danger: true,
+    })) return
+    setEditor(null)
+    setRefresh(n => n + 1)
+  }
   async function saveBoard(next:KanbanBoard) {
     if(!current || operation.current || !version.current || stale)return false
     setError('')
@@ -106,13 +117,21 @@ export function SharedKanban({user,invite,activities}:{user:User;invite:string |
   }
   async function remove() {
     if(current && queuedDocument(doc(db,'sharedKanban',current.board.id))?.pending){setError('Aguarde os envios deste quadro antes de excluí-lo.');return}
-    if(!current || !owner || !window.confirm(`Excluir “${current.board.name}” para todos os participantes? As tarefas serão removidas do quadro.`))return
+    if(!current || !owner || !await confirmAction({
+      title: `Excluir “${current.board.name}”?`,
+      description: 'O quadro e as tarefas serão removidos para todos os participantes.',
+      confirmLabel: 'Excluir quadro', danger: true,
+    }))return
     setBusy(true)
     try{await deleteDoc(doc(db,'sharedKanban',current.board.id));setCurrent(null);setSelected('');setEditor(null);setRefresh(n=>n+1)}catch{setError('Não foi possível excluir o quadro. Atualize e tente novamente.')}finally{setBusy(false)}
   }
   async function leave() {
     if(current && queuedDocument(doc(db,'sharedKanban',current.board.id))?.pending){setError('Aguarde os envios deste quadro antes de sair.');return}
-    if(!current || owner || !window.confirm('Sair deste quadro compartilhado? O dono precisará aprovar seu acesso novamente.'))return
+    if(!current || owner || !await confirmAction({
+      title: 'Sair deste quadro compartilhado?',
+      description: 'O dono precisará aprovar seu acesso novamente.',
+      confirmLabel: 'Sair do quadro',
+    }))return
     setBusy(true)
     try{const key=memberKey(current.board.id,user.uid),batch=writeBatch(db);batch.delete(doc(db,'kanbanMemberships',key));batch.update(doc(db,'kanbanRequests',key),{status:'revoked',updatedAt:serverTimestamp()});await batch.commit();setCurrent(null);setSelected('');setRefresh(n=>n+1)}catch{setError('Não foi possível sair do quadro. Tente novamente.')}finally{setBusy(false)}
   }
@@ -128,7 +147,7 @@ export function SharedKanban({user,invite,activities}:{user:User;invite:string |
     </>}</section></div>
     {sharing && confirmed && owner && <SharedAccessDialog user={user} record={confirmed} onClose={()=>setSharing(false)}/>}
     {editor && <EditorDialog title={editor.kind==='new' ? 'Novo quadro compartilhado' : editor.kind==='board' ? 'Personalizar quadro compartilhado' : editor.kind==='column' ? 'Configurar coluna' : 'Tarefa compartilhada'} busy={busy} error={error} stale={stale} onReload={reload} onClose={()=>{setEditor(null);setError('')}}>
-      {editor.kind==='new' ? <><p>Você será o dono. Depois de criar, use “Compartilhar e acessos” para convidar e aprovar participantes.</p><BoardForm disabled={busy} onDelete={()=>{}} onSave={async(name,color,compact,template)=>{await create({...createBoard(name,template,color),compact})}}/></> : editor.kind==='board' && board ? <BoardForm board={board} disabled={disabled} canDelete={owner} onDelete={()=>void remove()} onDuplicate={async()=>{await create(copyBoardTemplate(board))}} onSave={async(name,color,compact)=>{if(await saveBoard({...board,name,color,compact}))setEditor(null)}}/> : editor.kind==='column' && board ? <ColumnForm column={editor.column} disabled={disabled} onDelete={async()=>{try{const next=removeColumn(board,editor.column!.id);if(window.confirm('Excluir esta coluna vazia?') && await saveBoard(next))setEditor(null)}catch(e){setError((e as Error).message)}}} onSave={async column=>{if(await saveBoard({...board,columns:editor.column ? board.columns.map(c=>c.id===column.id ? column : c) : [...board.columns,column]}))setEditor(null)}}/> : editor.kind==='task' && board ? <TaskForm activities={activities} files={{scope:'shared',board:board.id}} assignees={assignees} task={editor.task} columnId={editor.columnId} columns={board.columns} disabled={disabled} onDelete={async()=>{const saved=await saveBoard({...board,tasks:board.tasks.filter(t=>t.id!==editor.task!.id)});if(saved)setEditor(null);return saved}} onSave={async task=>{if(await saveBoard({...board,tasks:editor.task ? board.tasks.map(t=>t.id===task.id ? task : t) : [...board.tasks,task]}))setEditor(null)}}/> : null}
+      {editor.kind==='new' ? <><p>Você será o dono. Depois de criar, use “Compartilhar e acessos” para convidar e aprovar participantes.</p><BoardForm disabled={busy} onDelete={()=>{}} onSave={async(name,color,compact,template)=>{await create({...createBoard(name,template,color),compact})}}/></> : editor.kind==='board' && board ? <BoardForm board={board} disabled={disabled} canDelete={owner} onDelete={()=>void remove()} onDuplicate={async()=>{await create(copyBoardTemplate(board))}} onSave={async(name,color,compact)=>{if(await saveBoard({...board,name,color,compact}))setEditor(null)}}/> : editor.kind==='column' && board ? <ColumnForm column={editor.column} disabled={disabled} onDelete={async()=>{try{const next=removeColumn(board,editor.column!.id);if(await confirmAction({ title: 'Excluir esta coluna vazia?', confirmLabel: 'Excluir coluna', danger: true }) && await saveBoard(next))setEditor(null)}catch(e){setError((e as Error).message)}}} onSave={async column=>{if(await saveBoard({...board,columns:editor.column ? board.columns.map(c=>c.id===column.id ? column : c) : [...board.columns,column]}))setEditor(null)}}/> : editor.kind==='task' && board ? <TaskForm activities={activities} files={{scope:'shared',board:board.id}} assignees={assignees} task={editor.task} columnId={editor.columnId} columns={board.columns} disabled={disabled} onDelete={async()=>{const saved=await saveBoard({...board,tasks:board.tasks.filter(t=>t.id!==editor.task!.id)});if(saved)setEditor(null);return saved}} onSave={async task=>{if(await saveBoard({...board,tasks:editor.task ? board.tasks.map(t=>t.id===task.id ? task : t) : [...board.tasks,task]}))setEditor(null)}}/> : null}
     </EditorDialog>}
   </>
 }
@@ -180,7 +199,7 @@ function SharedAccessDialog({user,record,onClose}:{user:User;record:SharedBoard;
     finally{setBusy(false)}
   }
   async function revoke(member:KanbanMember) {
-    if(!window.confirm(`Remover o acesso de ${member.name}?`))return
+    if(!await confirmAction({ title: `Remover o acesso de ${member.name}?`, confirmLabel: 'Remover acesso', danger: true }))return
     setBusy(true);setError('')
     try{const batch=writeBatch(db);batch.delete(doc(db,'kanbanMemberships',member.id));batch.update(doc(db,'kanbanRequests',memberKey(boardId,member.userId)),{status:'revoked',updatedAt:serverTimestamp()});await batch.commit();setNotice('Acesso removido.')}
     catch{setError('Não foi possível remover o acesso. Tente novamente.')}

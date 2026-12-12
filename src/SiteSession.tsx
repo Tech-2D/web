@@ -10,6 +10,9 @@ import { signOut } from './sessionActions'
 import { resetQueuedSession } from './queuedWrites'
 import { siteLogoUrl, sitePaths } from './sitePaths'
 import { PortalAvailability } from './portalAvailability'
+import { PortalDialogHost } from './PortalDialog'
+import { settlePortalDialog } from './confirmAction'
+import { guardPortalLinks } from './portalNavigation'
 import type { AgendaSession } from './agendaSession'
 import type { ClassStatus } from './classLink'
 import d2Avatar from './assets/d2/d2.webp'
@@ -42,7 +45,10 @@ export function SiteSession({ destination, children, teachersPage = false }: {
     function update(user: User | null) {
       const account = user && !user.isAnonymous ? user : null
       const uid = account?.uid ?? null
-      if (previousUid !== undefined && uid !== previousUid) resetQueuedSession()
+      if (previousUid !== undefined && uid !== previousUid) {
+        settlePortalDialog(false)
+        resetQueuedSession()
+      }
       previousUid = uid
       setSession(account)
     }
@@ -50,6 +56,7 @@ export function SiteSession({ destination, children, teachersPage = false }: {
   }, [])
   useEffect(() => {
     const suspend = (event: PageTransitionEvent) => {
+      settlePortalDialog(false)
       if (event.persisted) document.documentElement.dataset.siteRestorePending = ''
     }
     const restore = (event: PageTransitionEvent) => {
@@ -57,16 +64,22 @@ export function SiteSession({ destination, children, teachersPage = false }: {
     }
     window.addEventListener('pagehide', suspend)
     window.addEventListener('pageshow', restore)
+    window.addEventListener('popstate', cancelConfirmation)
+    document.addEventListener('click', guardPortalLinks)
     return () => {
       window.removeEventListener('pagehide', suspend)
       window.removeEventListener('pageshow', restore)
+      window.removeEventListener('popstate', cancelConfirmation)
+      document.removeEventListener('click', guardPortalLinks)
       delete document.documentElement.dataset.siteRestorePending
     }
   }, [])
-  return session === undefined ? <SessionLoading /> : session
+  return <><PortalDialogHost />{session === undefined ? <SessionLoading /> : session
     ? <PortalAccess key={session.uid} user={session} teachersPage={teachersPage}>{children}</PortalAccess>
-    : <AccountEntry destination={destination} />
+    : <AccountEntry destination={destination} />}</>
 }
+
+function cancelConfirmation() { settlePortalDialog(false) }
 
 function PortalAccess({ user, children, teachersPage }: { user: User; children: ReactNode | AgendaContent; teachersPage: boolean }) {
   const [status, setStatus] = useState<'checking' | 'allowed' | 'blocked' | 'unavailable'>('checking')

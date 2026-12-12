@@ -1,3 +1,4 @@
+import { confirmAction } from './confirmAction'
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import type { User } from 'firebase/auth'
 import { FileUp, Plus, Trash2 } from 'lucide-react'
@@ -103,8 +104,11 @@ export function RecoveryAdminPanel({ user, classNames }: { user: User; className
     void execute('save')
   }
 
-  function reload() {
-    if ((dirty || preview.length) && !window.confirm('Descartar as alterações locais e atualizar o painel?')) return
+  async function reload() {
+    if ((dirty || preview.length) && !await confirmAction({
+      title: 'Descartar alterações do painel?', description: 'Os horários que você ainda não salvou serão descartados.',
+      confirmLabel: 'Descartar e atualizar', danger: true,
+    })) return
     setError('')
     setMessage('')
     setImportError('')

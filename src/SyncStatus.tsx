@@ -4,6 +4,7 @@ import {CloudUpload,TriangleAlert} from 'lucide-react'
 import {auth} from './firebase'
 import {queuedWrites,resetQueuedSession} from './queuedWrites'
 import type {QueueView} from './writeQueue'
+import {confirmAction} from './confirmAction'
 
 export function SyncStatus() {
   const [items,setItems]=useState<QueueView[]>([]),[notice,setNotice]=useState('')
@@ -12,17 +13,22 @@ export function SyncStatus() {
     const publish=()=>setItems(queuedWrites.pending())
     const stop=queuedWrites.subscribe(publish);publish()
     const account=onAuthStateChanged(auth,user=>{if(user?.uid!==actor.current?.uid){actor.current=user;resetQueuedSession();setNotice('')}})
-    const before=(event:BeforeUnloadEvent)=>{if(queuedWrites.pending().length){event.preventDefault();event.returnValue=''}}
     const online=()=>{for(const item of queuedWrites.pending())if(item.failed?.retryable)queuedWrites.retry(item.key)}
-    window.addEventListener('beforeunload',before);window.addEventListener('online',online)
-    return()=>{stop();account();window.removeEventListener('beforeunload',before);window.removeEventListener('online',online)}
+    window.addEventListener('online',online)
+    return()=>{stop();account();window.removeEventListener('online',online)}
   },[])
   if(!items.length)return null
   const failed=items.filter(i=>i.failed),count=items.reduce((n,i)=>n+i.pending,0)
-  function reload() {
+  async function reload() {
     if(items.some(i=>i.sending)){setNotice('Espere a tentativa atual terminar antes de recarregar.');return}
-    if(!window.confirm('Descartar os rascunhos ainda não confirmados e carregar os dados do servidor?'))return
-    for(const item of items)queuedWrites.discard(item.key)
+    if (!await confirmAction({
+      title: 'Descartar as alterações pendentes?',
+      description: 'A página será recarregada com os dados já salvos no servidor.',
+      confirmLabel: 'Descartar e recarregar', danger: true,
+    })) return
+    const pending = queuedWrites.pending()
+    if(pending.some(i=>i.sending)){setNotice('Espere a tentativa atual terminar antes de recarregar.');return}
+    for(const item of pending)queuedWrites.discard(item.key)
     window.location.reload()
   }
   return <aside className={`sync-status${failed.length ? ' sync-status-failed' : ''}`} aria-label="Salvamento em segundo plano">

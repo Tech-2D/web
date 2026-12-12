@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { navigateFromPortal } from './portalNavigation'
 import { CalendarDays, Settings } from 'lucide-react'
 import { readPreferredTurma } from './classPreference'
 import { IntegratedMenu } from './IntegratedMenu'
@@ -62,7 +63,7 @@ export function SiteOptions() {
       {open && createPortal(
         <div className="site-options-drawer" ref={drawerRef}>
           <IntegratedMenu onClose={close} options={options} shortcuts={shortcuts}
-            onOpenMoreOptions={() => window.location.assign(agendaMenuUrl('options'))}
+            onOpenMoreOptions={() => void navigateFromPortal(agendaMenuUrl('options'))}
             onReorder={next => { setShortcuts(next); storeMenuShortcuts(next) }}
             localLinks={<>
               {agendaEnabled && <a href={agendaMenuUrl()} onClick={close}><CalendarDays size={18} /> Agenda da turma</a>}

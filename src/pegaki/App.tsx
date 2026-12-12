@@ -1,3 +1,4 @@
+import { confirmAction } from '../confirmAction'
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "../firebase";
@@ -237,7 +238,12 @@ function GradesView({ className, year, subjects, user, academicYear, onAcademicY
             {cloud.canImport && <button type="button" className="text-sm text-brand-ink underline" onClick={cloud.importLocal}>Importar notas deste navegador</button>}
             {cloud.error && <p role="alert" className="w-full text-sm">{cloud.error}</p>}
             {!cloud.ready && !cloud.loading && <button type="button" className="portal-control" onClick={cloud.retry}>Tentar novamente</button>}
-            {cloud.conflict && <button type="button" onClick={()=>{if(window.confirm('Recarregar as notas da conta e descartar as alterações desta tela?'))cloud.reload()}}>Recarregar notas da conta</button>}
+            {cloud.conflict && <button type="button" onClick={async () => {
+              if (await confirmAction({
+                title: 'Recarregar notas da conta?', description: 'As alterações ainda não salvas nesta tela serão descartadas.',
+                confirmLabel: 'Recarregar notas', danger: true,
+              })) cloud.reload()
+            }}>Recarregar notas da conta</button>}
           </section>
           {cloud.ready && <div className="portal-tool-row">
             <div className="interface-segments" role="group" aria-label="Visualização de Notas">

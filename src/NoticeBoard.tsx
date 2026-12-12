@@ -1,3 +1,4 @@
+import { confirmAction } from './confirmAction'
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Clock, Info, LoaderCircle, Megaphone, Pencil, Plus, StickyNote, Trash2, TriangleAlert, X } from 'lucide-react'
@@ -205,7 +206,7 @@ export function NoticeForm({ turmaId, user, notice, onDone }: NoticeFormProps) {
 }
 
 async function removeNotice(notice: Notice): Promise<string> {
-  if (!window.confirm(`Apagar o aviso "${notice.title}"?`)) return ''
+  if (!await confirmAction({ title: `Apagar o aviso “${notice.title}”?`, confirmLabel: 'Apagar aviso', danger: true })) return ''
   try {
     await deleteDoc(doc(db, 'boardNotices', notice.id))
     return ''
