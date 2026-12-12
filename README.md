@@ -10,7 +10,7 @@ O perfil só aparece na comunidade depois de publicado com nome e sobrenome e tu
 
 Pedidos de troca de turma aparecem em Administração → Turmas e acessos → Trocas de turma. Enquanto houver pedidos, o cabeçalho e a navegação do painel sinalizam pendências.
 
-Cada opção do painel tem um endereço direto que pode ser copiado, aberto em outra aba ou recarregado. Por exemplo, [Trocas de turma](https://tech-2d.github.io/web/admin/turmas-e-acessos/trocas-de-turma/) e [Virada de ano](https://tech-2d.github.io/web/admin/manutencao/virada-de-ano/) continuam exigindo acesso de administrador geral.
+Abra o painel pelo cabeçalho após entrar com uma conta autorizada. Cada seção tem um endereço direto que pode ser copiado, aberto em outra aba ou recarregado. As permissões de cada seção são verificadas na aplicação e na API.
 
 Use `confirmAction` para pedir confirmação no portal e `PortalDialog` quando o diálogo precisar mostrar o andamento ou o erro da própria ação. A navegação iniciada pelos links do portal usa a mesma confirmação quando a fila de gravação tem envios pendentes. Ao fechar ou recarregar pela interface do navegador, a fila em memória pode ser perdida.
 

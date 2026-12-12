@@ -1,24 +1,27 @@
 import { describe, expect, it, vi } from 'vitest'
 
 describe.each(['/', '/web/'])('painel publicado em %s', base => {
-  it('preserva o acesso direto e encaminha os links antigos para a página certa', async () => {
+  it('abre as subseções no caminho novo e mantém o atalho de solicitação de representante', async () => {
     vi.stubEnv('BASE_URL', base)
     vi.resetModules()
     try {
       const { adminTabUrl, isAdminRoute, legacyAdminUrl, readAdminTab } = await import('./adminRoute')
-      const { adminSectionPaths } = await import('./adminSections')
-      expect(isAdminRoute(`${base}admin/`)).toBe(true)
-      expect(isAdminRoute(`${base}admin`)).toBe(true)
-      expect(isAdminRoute(`${base}admin/extra`)).toBe(false)
-      expect(readAdminTab(`${base}admin/`)).toBe('activities')
-      expect(adminTabUrl('yearReset')).toBe(`${base}admin/manutencao/virada-de-ano/`)
+      const { adminPanelPath, adminSectionPaths } = await import('./adminSections')
+      const panel = `${base}${adminPanelPath}`
+      expect(isAdminRoute(`${panel}/`)).toBe(true)
+      expect(isAdminRoute(panel)).toBe(true)
+      expect(isAdminRoute(`${panel}/extra`)).toBe(false)
+      expect(isAdminRoute(`${base}admin/`)).toBe(false)
+      expect(isAdminRoute(`${base}admin/manutencao/virada-de-ano/`)).toBe(false)
+      expect(readAdminTab(`${panel}/`)).toBe('activities')
+      expect(adminTabUrl('yearReset')).toBe(`${panel}/manutencao/virada-de-ano/`)
       for (const [tab, path] of Object.entries(adminSectionPaths)) {
-        expect(readAdminTab(`${base}admin/${path}/`)).toBe(tab)
-        expect(readAdminTab(`${base}admin/${path}`)).toBe(tab)
-        expect(isAdminRoute(`${base}admin/${path}/`)).toBe(true)
+        expect(readAdminTab(`${panel}/${path}/`)).toBe(tab)
+        expect(readAdminTab(`${panel}/${path}`)).toBe(tab)
+        expect(isAdminRoute(`${panel}/${path}/`)).toBe(true)
       }
-      expect(legacyAdminUrl({ pathname: base, hash: '#admin', search: '' })).toBe(`${base}admin/`)
-      expect(legacyAdminUrl({ pathname: base, hash: '#representante', search: '?turma=2D' })).toBe(`${base}admin/?turma=2D&acesso=solicitar`)
+      expect(legacyAdminUrl({ pathname: base, hash: '#admin', search: '' })).toBeNull()
+      expect(legacyAdminUrl({ pathname: base, hash: '#representante', search: '?turma=2D' })).toBe(`${panel}/?turma=2D&acesso=solicitar`)
       expect(legacyAdminUrl({ pathname: `${base}professores/`, hash: '#admin', search: '' })).toBeNull()
     } finally {
       vi.unstubAllEnvs()

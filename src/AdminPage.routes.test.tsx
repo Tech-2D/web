@@ -34,16 +34,16 @@ function renderPanel(path: string) {
 
 it('opens a subsection directly and restores it with browser history', async () => {
   vi.mocked(loadOrClaimAdminProfile).mockResolvedValue({ role: 'superadmin' })
-  renderPanel('/admin/manutencao/virada-de-ano/')
+  renderPanel('/central-detwo-7m4/manutencao/virada-de-ano/')
   await screen.findByRole('heading', { name: 'Limpeza de virada de ano' })
   const nav = screen.getByRole('navigation', { name: 'Áreas do painel' })
   expect(within(nav).getByRole('link', { name: 'Virada de ano' }).getAttribute('aria-current')).toBe('page')
 
   fireEvent.click(within(nav).getByRole('button', { name: 'Agenda da turma' }))
   const link = within(nav).getByRole('link', { name: 'Atividades recorrentes' })
-  expect(link.getAttribute('href')).toBe('/admin/agenda/atividades-recorrentes/')
+  expect(link.getAttribute('href')).toBe('/central-detwo-7m4/agenda/atividades-recorrentes/')
   fireEvent.click(link)
-  expect(location.pathname).toBe('/admin/agenda/atividades-recorrentes/')
+  expect(location.pathname).toBe('/central-detwo-7m4/agenda/atividades-recorrentes/')
   expect(within(nav).getByRole('link', { name: 'Atividades recorrentes', current: 'page' })).toBeDefined()
   window.history.back()
   await screen.findByRole('heading', { name: 'Limpeza de virada de ano' })
@@ -53,7 +53,7 @@ it('opens a subsection directly and restores it with browser history', async () 
 
 it('shows the representative section when an administrator-only link is opened by a representative', async () => {
   vi.mocked(loadOrClaimAdminProfile).mockResolvedValue({ role: 'representante', turmaId: '2° TECH D' })
-  renderPanel('/admin/manutencao/virada-de-ano/')
+  renderPanel('/central-detwo-7m4/manutencao/virada-de-ano/')
   const nav = await screen.findByRole('navigation', { name: 'Áreas do painel' })
   expect(within(nav).getByRole('link', { name: 'Atividades', current: 'page' })).toBeDefined()
   expect(screen.queryByRole('heading', { name: 'Limpeza de virada de ano' })).toBeNull()

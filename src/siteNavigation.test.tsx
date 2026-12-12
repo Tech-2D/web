@@ -62,10 +62,10 @@ it('shows the direct management link for the current Agenda role', () => {
   const navigation = (role?: 'representante' | 'superadmin', active: 'agenda' | 'professores' | 'pegaki' | 'admin' = 'pegaki') =>
     renderToStaticMarkup(createElement(SiteNavigation, { active, role }))
 
-  expect(navigation()).not.toContain('href="/admin/"')
-  expect(navigation('representante')).toMatch(/href="\/admin\/"[^]*?>Representante<\/a>/)
-  expect(navigation('superadmin')).toMatch(/href="\/admin\/"[^]*?>Administração<\/a>/)
-  expect(navigation('superadmin', 'admin')).toContain('href="/admin/" aria-current="page"')
+  expect(navigation()).not.toContain('href="/central-detwo-7m4/"')
+  expect(navigation('representante')).toMatch(/href="\/central-detwo-7m4\/"[^]*?>Representante<\/a>/)
+  expect(navigation('superadmin')).toMatch(/href="\/central-detwo-7m4\/"[^]*?>Administração<\/a>/)
+  expect(navigation('superadmin', 'admin')).toContain('href="/central-detwo-7m4/" aria-current="page"')
   expect(navigation('superadmin', 'admin')).toContain('aria-label="Abrir menu"')
 })
 

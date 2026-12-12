@@ -1,4 +1,6 @@
-// Paths are relative to /admin/ and also used to generate the static Pages entries.
+export const adminPanelPath = 'central-detwo-7m4'
+
+// Paths are relative to the panel and also used to generate the static Pages entries.
 export const adminSectionPaths = {
   activities: 'agenda/atividades',
   recurrences: 'agenda/atividades-recorrentes',

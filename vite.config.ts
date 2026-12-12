@@ -1,7 +1,9 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { adminSectionPaths } from './src/adminSections'
+import { adminPanelPath, adminSectionPaths } from './src/adminSections'
+
+const adminEntry = `${adminPanelPath}/index.html`
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), {
@@ -10,17 +12,17 @@ export default defineConfig({
     generateBundle: {
       order: 'post',
       handler(_, bundle) {
-        const entry = bundle['admin/index.html']
+        const entry = bundle[adminEntry]
         if (entry?.type !== 'asset') this.error('Entrada do painel administrativo ausente.')
         for (const path of Object.values(adminSectionPaths)) {
-          this.emitFile({ type: 'asset', fileName: `admin/${path}/index.html`, source: entry.source })
+          this.emitFile({ type: 'asset', fileName: `${adminPanelPath}/${path}/index.html`, source: entry.source })
         }
       },
     },
   }],
   base: process.env.PAGES_BASE_PATH ? `${process.env.PAGES_BASE_PATH.replace(/\/$/, '')}/` : '/',
   build: {
-    rollupOptions: { input: { agenda: 'index.html', profile: 'perfil/index.html', admin: 'admin/index.html', professores: 'professores/index.html', notas: 'notas/index.html', signature: 'assinatura/index.html' } },
+    rollupOptions: { input: { agenda: 'index.html', profile: 'perfil/index.html', admin: adminEntry, professores: 'professores/index.html', notas: 'notas/index.html', signature: 'assinatura/index.html' } },
   },
   server: {
     // Desenvolvimento local: com VITE_API_URL=/tech2d-api no .env.local, o Vite

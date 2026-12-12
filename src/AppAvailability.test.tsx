@@ -32,7 +32,7 @@ it('redirects the closed calendar to Notas and keeps Kanban accessible', async (
   await screen.findByRole('heading', { name: 'Meu Kanban' })
   kanban.unmount()
 
-  window.history.replaceState(null, '', '/admin/manutencao/virada-de-ano/')
+  window.history.replaceState(null, '', '/central-detwo-7m4/manutencao/virada-de-ano/')
   renderApp()
   await screen.findByRole('heading', { name: 'Painel de administração' })
   expect(redirectToNotes).toHaveBeenCalledTimes(1)
