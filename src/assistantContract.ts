@@ -24,6 +24,7 @@ export type Activity = Omit<AssistantActivityReference, 'id'> & {
 }
 export type AssistantResponse = {
   answer: string
+  feedback_token?: string
   notes_operation?: string
   kanban?: Kanban | null
   kanban_result?: KanbanResult
@@ -82,6 +83,7 @@ function kanbanResult(value: unknown) {
 
 export function parseAssistantResponse(value: unknown): AssistantResponse {
   if (!object(value) || !string(value.answer) ||
+    (value.feedback_token !== undefined && (!string(value.feedback_token) || value.feedback_token.length > 64000)) ||
     (value.notes_operation !== undefined && !string(value.notes_operation)) ||
     (value.cards !== undefined && (!Array.isArray(value.cards) || !value.cards.every(card =>
       object(card) && (card.id === null || string(card.id)) && string(card.title) && string(card.type) &&

@@ -48,5 +48,19 @@ export function useAssistantTransport(account: { getIdToken: () => Promise<strin
     return assistantRequest(endpoint, path, body, token, current.id, AbortSignal.any([signal, AbortSignal.timeout(90000)]))
   }
 
-  return { send, forget, inFlight }
+  async function rate(token: string, score: 0 | 1) {
+    const identity = await account.getIdToken()
+    const response = await fetch(endpoint + '/api/feedback', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + identity, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, score }),
+      signal: AbortSignal.timeout(20000),
+    })
+    if (!response.ok) throw new Error('Feedback unavailable')
+    const data = await response.json()
+    if (data?.score !== 0 && data?.score !== 1) throw new Error('Invalid feedback response')
+    return data.score as 0 | 1
+  }
+
+  return { send, forget, inFlight, rate }
 }

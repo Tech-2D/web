@@ -4,6 +4,7 @@ import type { User } from 'firebase/auth'
 import { KanbanCardFace } from './KanbanCardFace'
 import { AssistantWelcome } from './AssistantWelcome'
 import { AssistantReply } from './AssistantReply'
+import { AssistantFeedback } from './AssistantFeedback'
 import { AssistantTyping } from './AssistantTyping'
 import type { WelcomeActivity } from './assistantWelcomeContext'
 import { PRIORITIES } from './kanban'
@@ -19,7 +20,7 @@ import './kanban.css'
 import './assistantChat.css'
 import './d2Sprites.css'
 
-type Turn = { text: string; user?: boolean; cards?: Activity[]; kanbanResult?: KanbanResult; operation?: string; formatted?: boolean }
+type Turn = { text: string; user?: boolean; cards?: Activity[]; kanbanResult?: KanbanResult; operation?: string; formatted?: boolean; feedbackToken?: string }
 type D2Reaction = 'repouso' | 'saudacao' | 'respondendo' | 'confirmacao'
 
 const noWelcomeActivities: readonly WelcomeActivity[] = []
@@ -67,6 +68,7 @@ export default function AssistantChat({ account, preferredClass, endpoint, prefi
   const [open, setOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [turns, setTurns] = useState<Turn[]>([])
+  const [feedback, setFeedback] = useState<Record<string, 0 | 1>>({})
   const [enteringNotes, setEnteringNotes] = useState<Turn | null>(null)
   const [typingTurn, setTypingTurn] = useState<Turn | null>(null)
   const [message, setMessage] = useState('')
@@ -195,7 +197,7 @@ export default function AssistantChat({ account, preferredClass, endpoint, prefi
             : '')
       }
       const reply = { text: data.answer, cards: data.cards, kanbanResult: data.kanban_result, operation: data.notes_operation,
-        formatted: Boolean(data.notes_operation) || markdownSyntax.test(data.answer) }
+        feedbackToken: data.feedback_token, formatted: Boolean(data.notes_operation) || markdownSyntax.test(data.answer) }
       setTurns(old => [...old, reply])
       if (reply.operation && transcript.current && !chat.current?.hidden) setEnteringNotes(reply)
       if (transcript.current && !chat.current?.hidden) setTypingTurn(reply)
@@ -262,6 +264,7 @@ export default function AssistantChat({ account, preferredClass, endpoint, prefi
     transport.forget()
     setTypingTurn(null)
     setTurns([])
+    setFeedback({})
     setEnteringNotes(null)
     setMessage('')
     setLinkedActivity(null)
@@ -351,6 +354,11 @@ export default function AssistantChat({ account, preferredClass, endpoint, prefi
             <a className="assistant-activity-action" href={agendaPath + '#kanban'}
               onClick={() => { close(); onViewKanban?.() }}>Abrir Meu Kanban</a>
           </div>}
+          {turn.feedbackToken && <AssistantFeedback token={turn.feedbackToken} score={feedback[turn.feedbackToken]}
+            submit={transport.rate} onSaved={score => {
+              const token = turn.feedbackToken
+              if (token) setFeedback(previous => ({ ...previous, [token]: score }))
+            }} />}
         </div>)}
         {kanban?.state === 'draft' && <DraftCard key={kanban.id} draft={kanban} busy={busy} retryOnly={retryOnly}
           submitted={submission?.id === kanban.id ? submission.fields : null} onFieldsChange={fields => setSubmission({ id: kanban.id, fields })} onAction={act} />}

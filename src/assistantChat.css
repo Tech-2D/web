@@ -468,3 +468,38 @@ a.assistant-activity-title:hover { color: var(--accent); }
   .agenda-assistant-compose textarea,
   .assistant-kanban .kb-form :is(input, textarea, select) { font-size: max(1rem, 16px); }
 }
+
+.assistant-feedback {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  color: var(--ink-soft);
+  font-size: .75rem;
+  margin-block-start: .15rem;
+}
+.agenda-assistant-turns :is(.assistant-message, .assistant-result-turn):has([data-typing]) .assistant-feedback {
+  visibility: hidden;
+}
+.assistant-feedback button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: .5rem;
+  cursor: pointer;
+}
+.assistant-feedback button:not(:disabled):hover,
+.assistant-feedback button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--surface-alt);
+  border-color: var(--line);
+}
+.assistant-feedback button[aria-pressed="true"]:disabled { opacity: 1; }
+.assistant-feedback button:disabled { cursor: default; }
+@media (any-pointer: coarse) {
+  .assistant-feedback button { width: 44px; height: 44px; }
+}

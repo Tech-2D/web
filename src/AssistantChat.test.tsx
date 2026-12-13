@@ -353,3 +353,27 @@ describe('contrato do chat integrado', () => {
     expect(() => parseAssistantResponse({ answer: 'texto', remaining_messages: '10' })).toThrow()
   })
 })
+
+it('allows an authenticated rating to be retried and keeps the acknowledged choice after reopening', async () => {
+  const votes: unknown[] = []
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+    if (url.endsWith('/api/feedback')) {
+      votes.push(JSON.parse(String(init.body)))
+      expect((init.headers as Record<string, string>).Authorization).toBe('Bearer fixture-token')
+      return votes.length === 1 ? Response.json({}, { status: 503 }) : Response.json({ score: 0 })
+    }
+    return Response.json({ answer: 'Não encontrei atividades.', feedback_token: 'vote-fixture' })
+  }))
+  chat()
+  send('Tem prova hoje?')
+  const dislike = await screen.findByRole('button', { name: 'Não gostei' })
+  fireEvent.click(dislike)
+  await screen.findByText('Não foi possível enviar. Tente novamente.')
+  fireEvent.click(dislike)
+  await screen.findByText('Avaliação enviada')
+  expect(dislike.getAttribute('aria-pressed')).toBe('true')
+  expect(votes).toEqual([{ token: 'vote-fixture', score: 0 }, { token: 'vote-fixture', score: 0 }])
+  fireEvent.click(screen.getByRole('button', { name: 'Fechar assistente' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Assistente' }))
+  expect(screen.getByRole('button', { name: 'Não gostei' }).getAttribute('aria-pressed')).toBe('true')
+})

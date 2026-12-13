@@ -153,3 +153,5 @@ npm run lint       # análise estática
 npm run typecheck  # checagem de tipos
 npm run build      # build de produção
 ```
+
+O chat permite sinalizar Gostei ou Não gostei após cada resposta. Ao avaliar, a pergunta e a resposta podem ser revisadas pela equipe com dados de contato filtrados. Para Notas e relatórios administrativos, o registro de avaliação contém somente o tipo de consulta e o voto.
