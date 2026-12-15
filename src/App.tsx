@@ -847,7 +847,9 @@ function MoreOptionsPage({ turmaId, onBack, sections, shortcuts, onToggleShortcu
                 <div><h3 id="preferred-class-title">Turma padrão</h3>
                   <p>{turmaId} é a turma vinculada ao seu perfil.</p>
                 </div>
-                <a className="portal-control" href={sitePaths.profile + '#vinculo-turma'}>Gerenciar minha turma</a>
+                <a className="portal-control menu-class-action" href={sitePaths.profile + '#vinculo-turma'}>
+                  Gerenciar minha turma <ChevronRight size={16} aria-hidden="true" />
+                </a>
               </div>
             )}
             {section.id === 'conta' && (

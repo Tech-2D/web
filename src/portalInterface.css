@@ -185,6 +185,21 @@
 
 .portal-frame select.portal-control { padding: .375rem .625rem; }
 .portal-frame button.portal-control { display: inline-flex; align-items: center; gap: .4rem; padding: .375rem .65rem; cursor: pointer; }
+.portal-frame a.menu-class-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding: .45rem .75rem;
+  color: var(--interface-accent);
+  text-decoration: none;
+}
+.portal-frame .menu-class-action:hover { border-color: var(--interface-accent); }
+.menu-class-action svg { flex: none; }
+@media (max-width: 480px) {
+  .menu-class-action { width: 100%; }
+}
 .portal-frame .agenda-recovery-link { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .65rem; color: var(--interface-accent); text-decoration: none; }
 .agenda-recovery-link:hover { text-decoration: underline; }
 .portal-frame button.portal-control:hover:not(:disabled) { background: var(--interface-subtle); border-color: var(--interface-accent); }
