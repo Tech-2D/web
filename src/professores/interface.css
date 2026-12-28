@@ -26,6 +26,8 @@
 @media (max-width: 800px) {
   .professor-controls .portal-search { width: 100%; }
   .professor-controls .search-section .view-switcher { width: 100%; }
+  .professor-controls .view-switcher button { flex: 1; }
+  .professor-controls .clear-search { flex: 0 0 44px; width: 44px; height: 44px; }
 }
 
 .app-shell :is(.compare-link, .action-button, .turma-select-inline select, .schedule-filters label, .schedule-filters select) { font-weight: 600; }

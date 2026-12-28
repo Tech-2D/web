@@ -5,6 +5,8 @@ import { signOut } from './sessionActions'
 import { auth } from './firebase'
 import { Camera, Check, CheckCircle2, ChevronRight, GraduationCap, LoaderCircle, LogOut, MapPin, Search, UserRound, Users, ArrowLeft } from 'lucide-react'
 import { sitePaths } from './sitePaths'
+import { PageHeading } from './PageHeading'
+import { usePortalAvailability } from './portalAvailability'
 import { ClassLinkForm } from './ClassLinkForm'
 import { useClassLink } from './classLink'
 import { savePreferredTurma } from './classPreference'
@@ -23,6 +25,7 @@ async function request(path: string, init?: RequestInit) {
 }
 
 export function ProfilePage() {
+  const { agenda } = usePortalAvailability()
   const [user, setUser] = useState<User | null>(auth.currentUser)
   const classLink = useClassLink(user)
   const linkedClass = classLink.data?.link?.className
@@ -130,8 +133,13 @@ export function ProfilePage() {
     if (result.link) savePreferredTurma(result.link.className)
     setRefresh(value => value + 1)
   }} />
-  return <main className="profiles-page" aria-labelledby="profiles-title">
-      <header className="profiles-header"><div><span className="profiles-eyebrow">Tech 2D · Comunidade</span><h1 id="profiles-title">Perfil e comunidade</h1></div><a className="profiles-back-link" href={sitePaths.agenda}><ArrowLeft size={17} />Voltar à Agenda</a></header>
+  return <main id="inicio" tabIndex={-1} className="profiles-page" aria-labelledby="profiles-title">
+      <header className="profiles-header">
+        <PageHeading icon={UserRound} title="Perfil e comunidade" titleId="profiles-title" />
+        <a className="portal-control" href={agenda ? sitePaths.agenda : sitePaths.pegaki}>
+          <ArrowLeft size={17} aria-hidden="true" />{agenda ? 'Voltar à Agenda' : 'Ir para Notas'}
+        </a>
+      </header>
       <nav className="profiles-tabs" aria-label="Área de perfis">
         <button type="button" aria-pressed={tab === 'mine'} onClick={() => setTab('mine')}><UserRound size={18} />Meu perfil</button>
         <button type="button" aria-pressed={tab === 'community'} onClick={() => setTab('community')}><Users size={18} />Comunidade</button>

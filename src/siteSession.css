@@ -129,6 +129,9 @@ html[data-site-restore-pending] body { display: none; }
 .site-entry-switch { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .9rem; }
 @media (max-width: 690px) {
   .site-entry { grid-template-columns: 1fr; align-content: center; }
-  .site-entry-intro { border-radius: 1rem 1rem 0 0; }
+  .site-entry-intro { border-radius: 1rem 1rem 0 0; padding: 1rem 1.25rem; }
+  .site-entry-brand { margin-bottom: .65rem; }
+  .site-entry h1 { font-size: clamp(1.25rem, 4vw, 1.75rem); margin-bottom: .45rem; }
+  .site-entry-intro ul { display: none; }
   .site-entry-card { border-radius: 0 0 1rem 1rem; }
 }

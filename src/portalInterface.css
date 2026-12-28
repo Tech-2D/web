@@ -35,6 +35,7 @@
   align-items: center;
   gap: .625rem;
 }
+.interface-heading > div { min-width: 0; overflow-wrap: anywhere; }
 
 .interface-heading-icon {
   display: grid;
@@ -184,7 +185,8 @@
 }
 
 .portal-frame select.portal-control { padding: .375rem .625rem; }
-.portal-frame button.portal-control { display: inline-flex; align-items: center; gap: .4rem; padding: .375rem .65rem; cursor: pointer; }
+.portal-frame :is(button, a).portal-control { display: inline-flex; align-items: center; gap: .4rem; padding: .375rem .65rem; cursor: pointer; }
+.portal-frame a.portal-control { text-decoration: none; }
 .portal-frame a.menu-class-action {
   display: inline-flex;
   align-items: center;
@@ -202,10 +204,26 @@
 }
 .portal-frame .agenda-recovery-link { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .65rem; color: var(--interface-accent); text-decoration: none; }
 .agenda-recovery-link:hover { text-decoration: underline; }
-.portal-frame button.portal-control:hover:not(:disabled) { background: var(--interface-subtle); border-color: var(--interface-accent); }
+.portal-frame :is(button, a).portal-control:hover:not(:disabled) { background: var(--interface-subtle); border-color: var(--interface-accent); }
 .portal-frame :is(.portal-control, .portal-search, .interface-segments button):focus-visible,
 .portal-frame .portal-search:focus-within { outline: 2px solid var(--interface-accent); outline-offset: 2px; }
 .portal-frame .portal-search input:focus-visible { outline: none; }
+.portal-frame main[tabindex="-1"]:focus-visible,
+.portal-frame [role="region"][tabindex="0"]:focus-visible { outline: 2px solid var(--interface-accent); outline-offset: -2px; }
+
+.portal-frame .catalog-error {
+  display: grid;
+  justify-items: center;
+  min-height: 0;
+  gap: .7rem;
+  padding: 1.5rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--interface-surface);
+  color: var(--interface-text);
+  text-align: center;
+}
+.catalog-error > svg { color: var(--interface-accent); }
+.catalog-error p { margin: 0; }
 
 .portal-frame .portal-search {
   display: flex;
@@ -225,7 +243,11 @@
 .portal-frame .portal-search input::placeholder { color: var(--ink-soft); }
 
 @media (max-width: 640px) {
-  .portal-frame :is(.portal-control, .portal-search) { min-height: 2.625rem; }
+  .portal-frame :is(.portal-control, .portal-search) { min-height: 44px; }
+  .app-shell .interface-segments button { min-height: 40px; }
+}
+@media (any-pointer: coarse) {
+  .portal-frame :is(.portal-search input, select.portal-control) { font-size: max(1rem, 16px); }
 }
 
 .class-link-form { align-items: end; }

@@ -388,6 +388,7 @@ export function KanbanBoardView({
         onClick={() => setSelected(new Set())}><X size={17} aria-hidden="true" /></button>
     </div>}
     <div className={'kb-board' + (view.compact ? ' kb-compact' : '') + (active ? ' kb-sorting' : '')}
+      role="region" aria-label={`Colunas do quadro ${board.name}`} tabIndex={0}
       data-group-selected={selectedIds.length > 1 || undefined}>
       <SortableContext items={view.columns.map(column => columnKey(column.id))} strategy={horizontalListSortingStrategy}>
         {view.columns.map((column, columnIndex) => {

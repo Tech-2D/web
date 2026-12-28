@@ -924,7 +924,7 @@ export default function AdminPage({ publicTurmaId, classNames, quickCreateDate, 
   }
 
   return (
-    <main className="admin-page portal-main">
+    <main id="inicio" tabIndex={-1} className="admin-page portal-main">
       <section aria-label="Painel da Agenda">
         <div className="portal-toolbar-heading interface-panel admin-page-header" inert={formOpen || Boolean(closingSuggestion)}>
           <PageHeading icon={ShieldCheck} title="Painel da Agenda" description="Área de representantes e administradores." />

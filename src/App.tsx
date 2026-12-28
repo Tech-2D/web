@@ -94,6 +94,7 @@ function App({ user: calendarUser, session, onClassSaved }: {
   const [globalActivities, setGlobalActivities] = useState<Activity[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
+  const [catalogAttempt, setCatalogAttempt] = useState(0)
   const [cacheNotice, setCacheNotice] = useState('')
   const [monthCursor, setMonthCursor] = useState(() => new Date())
   const [calendarView, setCalendarView] = useState<CalendarView>('month')
@@ -310,6 +311,7 @@ function App({ user: calendarUser, session, onClassSaved }: {
     if (linkedActivityId || calendarClosed || !turmaId) return
     let loaded = false
     setLoading(true)
+    setLoadError('')
     setTurmaActivities([])
     type PublicAgenda = { activities: Activity[]; updates: SystemUpdate[]; meta: CatalogMeta }
     return observeCatalog<PublicAgenda>('agenda', data => {
@@ -327,11 +329,11 @@ function App({ user: calendarUser, session, onClassSaved }: {
       setUpdatesReady(true)
       if (loaded) setCacheNotice('Exibindo os últimos dados carregados. Não foi possível atualizá-los agora.')
       else {
-        setLoadError('Não foi possível carregar a agenda. Tente novamente em alguns minutos.')
+        setLoadError('Não foi possível carregar as atividades da Agenda.')
         setUpdatesError('Não foi possível carregar as atualizações. Tente novamente mais tarde.')
       }
     }, turmaId)
-  }, [turmaId, linkedActivityId, canBrowseClasses, calendarClosed])
+  }, [turmaId, linkedActivityId, canBrowseClasses, calendarClosed, catalogAttempt])
 
   const calendarActivities = useMemo(() => [
     ...turmaActivities.filter(activity => activity.turmaId === turmaId),
@@ -502,7 +504,7 @@ function App({ user: calendarUser, session, onClassSaved }: {
         <Suspense fallback={null}><AssistantChat key={calendarUser.uid} account={calendarUser}
           preferredClass={assistantClass} endpoint={ASSISTANT_ENDPOINT} welcomeActivities={calendarActivities} /></Suspense>}
       <DialogLoadBoundary>
-        <Suspense fallback={<main className="main-content"><p role="status">Carregando painel…</p></main>}>
+        <Suspense fallback={<main id="inicio" tabIndex={-1} className="main-content"><p role="status">Carregando painel…</p></main>}>
           <AdminPage key={`${calendarUser.uid}:${calendarProfile?.role ?? ''}:${calendarProfile?.turmaId ?? ''}`}
             publicTurmaId={turmaId} classNames={classNames} quickCreateDate={quickCreateDate} quickEditActivity={quickEditActivity} systemUpdates={systemUpdates} onReturnToCalendar={closeAdmin} pendingClassLinks={pendingClassLinks} />
         </Suspense>
@@ -513,7 +515,7 @@ function App({ user: calendarUser, session, onClassSaved }: {
   if (calendarClosed) return (
     <div className="app-shell portal-frame">
       <SiteNavigation active="agenda" role={calendarProfile?.role} />
-      <main id="inicio" className="main-content portal-main">
+      <main id="inicio" tabIndex={-1} className="main-content portal-main">
         <section className="interface-panel portal-toolbar">
           <PageHeading icon={CalendarDays} title="Abrindo Notas…" />
           <a className="portal-control" href={sitePaths.pegaki}>Ir para Notas</a>
@@ -522,10 +524,10 @@ function App({ user: calendarUser, session, onClassSaved }: {
     </div>
   )
 
-  if (!kanbanOpen && !canBrowseClasses && !preferredTurma) return (
+  if (calendarRoute && !canBrowseClasses && !preferredTurma) return (
     <div className="app-shell portal-frame">
       <SiteNavigation active="agenda" role={calendarProfile?.role} showProfileReminder={false} />
-      <main id="inicio" className="main-content portal-main class-setup">
+      <main id="inicio" tabIndex={-1} className="main-content portal-main class-setup">
         <section className="interface-panel class-setup-card" aria-labelledby="class-setup-title">
           <div className="class-setup-art" aria-hidden="true">
             <div className="class-setup-calendar"><CalendarDays strokeWidth={1.45} /><span><UsersRound size={23} /></span></div>
@@ -556,12 +558,15 @@ function App({ user: calendarUser, session, onClassSaved }: {
           onViewKanban={() => { if (kanbanOpen) setKanbanRefresh(value => value + 1) }} /></Suspense>}
 
       {kanbanOpen ? (
-        <DialogLoadBoundary><Suspense fallback={<div className="state-card" role="status"><LoaderCircle className="spin" /><p>Carregando seu Kanban…</p></div>}>
+        <DialogLoadBoundary><Suspense fallback={<main id="inicio" tabIndex={-1} className="portal-main">
+          <div className="state-card" role="status"><LoaderCircle className="spin" aria-hidden="true" /><p>Carregando seu Kanban…</p></div>
+        </main>}>
           <KanbanPage activities={calendarActivities} refreshKey={kanbanRefresh} />
         </Suspense></DialogLoadBoundary>
       ) : moreOptionsOpen ? (
         <MoreOptionsPage
           turmaId={turmaId}
+          agendaEnabled={agendaEnabled}
           onBack={closeMoreOptions}
           sections={menuSections}
           shortcuts={menuShortcuts}
@@ -569,13 +574,13 @@ function App({ user: calendarUser, session, onClassSaved }: {
           onResetShortcuts={resetMenuShortcuts}
         />
       ) : canBrowseClasses && compareMode ? (
-      <main id="inicio" className="main-content portal-main">
+      <main id="inicio" tabIndex={-1} className="main-content portal-main">
         <Suspense fallback={<div className="state-card"><LoaderCircle className="spin" /><p>Carregando…</p></div>}>
           <CompareCalendar classNames={classNames} currentTurmaId={turmaId} onBack={() => setCompareMode(false)} />
         </Suspense>
       </main>
       ) : (
-      <main id="inicio" className="main-content portal-main">
+      <main id="inicio" tabIndex={-1} className="main-content portal-main">
         <div className="agenda-toolbar interface-panel portal-toolbar">
           <div className="portal-toolbar-heading">
             <PageHeading icon={Calendar} title="Agenda" />
@@ -641,9 +646,13 @@ function App({ user: calendarUser, session, onClassSaved }: {
           {!turmaId ? (
             <div className="state-card"><Calendar /><p>Escolha sua turma para ver a agenda.</p></div>
           ) : loading ? (
-            <div className="state-card"><LoaderCircle className="spin" /><p>Consultando a agenda…</p></div>
+            <div className="state-card" role="status"><LoaderCircle className="spin" aria-hidden="true" /><p>Consultando a agenda…</p></div>
           ) : loadError ? (
-            <div className="state-card error"><DoorOpen /><p>{loadError}</p></div>
+            <div className="state-card catalog-error">
+              <DoorOpen size={22} aria-hidden="true" />
+              <p role="alert">{loadError}</p>
+              <button type="button" className="portal-control" onClick={() => setCatalogAttempt(attempt => attempt + 1)}>Tentar novamente</button>
+            </div>
           ) : (
             <CalendarViewSwap view={calendarView}>{view => view !== 'month' ? (
             <PeriodAgenda cursor={monthCursor} view={view} activitiesByDay={activitiesByDay} profile={calendarProfile} turmaId={turmaId} onAdd={openAdminForDay} onEdit={openCalendarEdit} onOpenDay={setSelectedDay} />
@@ -811,8 +820,9 @@ class DialogLoadBoundary extends Component<{ children: ReactNode }, { failed: bo
   }
 }
 
-function MoreOptionsPage({ turmaId, onBack, sections, shortcuts, onToggleShortcut, onResetShortcuts }: {
+function MoreOptionsPage({ turmaId, agendaEnabled, onBack, sections, shortcuts, onToggleShortcut, onResetShortcuts }: {
   turmaId: string | null
+  agendaEnabled: boolean
   onBack: () => void
   sections: MoreOptionSection[]
   shortcuts: MenuShortcutId[]
@@ -826,8 +836,10 @@ function MoreOptionsPage({ turmaId, onBack, sections, shortcuts, onToggleShortcu
   }
 
   return (
-    <main className="more-options-page" id="mais-opcoes">
-      <button type="button" className="more-options-back" onClick={onBack}><ChevronLeft size={18} /> Voltar para a agenda</button>
+    <main className="more-options-page" id="inicio" tabIndex={-1}>
+      {agendaEnabled
+        ? <button type="button" className="more-options-back" onClick={onBack}><ChevronLeft size={18} aria-hidden="true" /> Voltar para a Agenda</button>
+        : <a className="more-options-back" href={sitePaths.pegaki}><ChevronLeft size={18} aria-hidden="true" /> Ir para Notas</a>}
       <header className="more-options-heading">
         <h1>Opções do portal</h1>
       </header>

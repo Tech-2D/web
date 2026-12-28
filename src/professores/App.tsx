@@ -91,6 +91,7 @@ function App() {
   const [schedules, setSchedules] = useState<Schedule[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
+  const [catalogAttempt, setCatalogAttempt] = useState(0)
   const [cacheNotice, setCacheNotice] = useState('')
   const [search, setSearch] = useState('')
   const [classFilter, setClassFilter] = useState<string>(() => readClassParam() ?? readPreferredClass() ?? CLASS_NAMES[0])
@@ -175,6 +176,7 @@ function App() {
 
   useEffect(() => {
     setLoading(true)
+    setLoadError('')
     let loaded = false
     if (!isAdmin) return observeCatalog<{ schedules: Schedule[] }>('schedules', (data) => {
       loaded = true
@@ -185,7 +187,7 @@ function App() {
     }, () => {
       setLoading(false)
       if (loaded) setCacheNotice('Exibindo os últimos horários carregados. Não foi possível atualizá-los agora.')
-      else setLoadError('Não foi possível atualizar os horários. Tente novamente em alguns minutos.')
+      else setLoadError('Não foi possível carregar os horários.')
     })
     setCacheNotice('')
     const schedulesQuery = query(collection(db, 'schedules'))
@@ -198,10 +200,10 @@ function App() {
       },
       () => {
         setLoading(false)
-        setLoadError('Não foi possível carregar os horários. Confira a conexão e as regras do Firestore.')
+        setLoadError('Não foi possível carregar os horários.')
       },
     )
-  }, [isAdmin])
+  }, [isAdmin, catalogAttempt])
 
   useEffect(() => {
     let requestId = 0
@@ -266,7 +268,7 @@ function App() {
   if (scheduleMode !== 'regular' && recoveryError && !adminOpen) return (
     <div className="app-shell portal-frame">
       <AccountSiteNavigation active="professores" />
-      <main id="inicio" className="main-content portal-main">
+      <main id="inicio" tabIndex={-1} className="main-content portal-main">
         <div className="state-card"><p role="alert">Não foi possível verificar os horários de recuperação.</p>
           <button type="button" className="portal-control" onClick={retryRecovery}>Tentar novamente</button>
           <button type="button" className="portal-control" onClick={() => setScheduleMode('regular')}>Abrir grade regular</button>
@@ -283,7 +285,7 @@ function App() {
           endpoint={ASSISTANT_ENDPOINT} agendaPath={import.meta.env.BASE_URL} />
       </Suspense>}
 
-      <main id="inicio" className="main-content portal-main">
+      <main id="inicio" tabIndex={-1} className="main-content portal-main">
         {period && <div className="interface-segments professor-schedule-mode" role="group" aria-label="Tipo de horário">
           <button type="button" aria-pressed={showRecovery} onClick={() => setScheduleMode('recovery')}>Recuperação</button>
           <button type="button" aria-pressed={!showRecovery} onClick={() => setScheduleMode('regular')}>Grade regular</button>
@@ -331,8 +333,12 @@ function App() {
           </div>
 
           {cacheNotice && <p className="form-notice" role="status">{cacheNotice}</p>}
-          {loading ? <div className="state-card"><LoaderCircle className="spin" /><p>Consultando os horários…</p></div>
-            : loadError ? <div className="state-card error"><DoorOpen /><p>{loadError}</p></div>
+          {loading ? <div className="state-card" role="status"><LoaderCircle className="spin" aria-hidden="true" /><p>Consultando os horários…</p></div>
+            : loadError ? <div className="state-card catalog-error">
+              <DoorOpen size={22} aria-hidden="true" />
+              <p role="alert">{loadError}</p>
+              <button type="button" className="portal-control" onClick={() => setCatalogAttempt(attempt => attempt + 1)}>Tentar novamente</button>
+            </div>
             : visibleSchedules.length === 0 ? <EmptyState view={view} search={search} />
             : <div className="timetable-scroll" role="region" aria-label="Grade de horários" tabIndex={0}>
                 <table className="timetable">

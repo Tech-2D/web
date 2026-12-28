@@ -90,6 +90,13 @@ export function SiteNavigation({ active, role, menu, notifications, showProfileR
   const account = auth.currentUser
   return (
     <header className="site-header">
+      <a className="site-skip-link" href="#inicio" onClick={event => {
+        const main = document.getElementById('inicio')
+        if (!main) return
+        event.preventDefault()
+        main.focus()
+        main.scrollIntoView({ block: 'start' })
+      }}>Ir para o conteúdo</a>
       <nav className="site-navigation" aria-label="Navegação principal">
         <a className="site-brand" href={agendaEnabled ? sitePaths.agenda : sitePaths.pegaki} aria-label="Tech 2D, início">
           <img src={siteLogoUrl} alt="" width={32} height={32} />Tech 2D

@@ -1,8 +1,8 @@
 .signature-page.portal-main { width: min(1340px, var(--portal-content-width)); margin: 1.2rem auto 0; padding-bottom: 2rem; }
 .signature-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.15rem; }
 .signature-heading > .primary-button { flex: 0 0 auto; width: auto; }
-.signature-heading-actions { display: flex; flex: none; align-items: center; gap: .65rem; flex-wrap: wrap; }
-.signature-heading-actions button { margin: 0; }
+.signature-heading-actions { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+.signature-heading-actions button { margin: 0; min-height: 44px; }
 .signature-draft-note { margin: -.4rem 0 1rem; color: var(--ink-soft); font-size: .78rem; line-height: 1.6; }
 .signature-draft-loading { display: flex; align-items: center; gap: .6rem; color: var(--ink-soft); }
 .signature-heading button:disabled { opacity: .55; cursor: not-allowed; }
@@ -131,6 +131,9 @@
 }
 @media (max-width: 690px) {
   .signature-heading { align-items: start; flex-wrap: wrap; }
+  .signature-heading-actions { width: 100%; }
+  .signature-heading-actions button { flex: 1 1 auto; justify-content: center; }
+  .signature-add :is(button, label), .signature-button-group button { min-height: 44px; }
   .signature-workspace { grid-template-columns: minmax(0,1fr); }
   .signature-board { position: static; }
   .signature-templates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }

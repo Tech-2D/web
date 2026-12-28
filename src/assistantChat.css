@@ -200,6 +200,10 @@
 .agenda-assistant-controls button { width: 2.15rem; height: 2.15rem; }
 .agenda-assistant-controls .assistant-new-chat { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; width: auto; padding-inline: .55rem; color: var(--text); background: var(--paper); border: 1px solid var(--line); border-radius: .5rem; font: inherit; font-size: .75rem; white-space: nowrap; cursor: pointer; }
 .agenda-assistant-controls .assistant-new-chat:hover { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 380px) {
+  .agenda-assistant-panel > header { padding-inline: .55rem; }
+  .agenda-assistant-controls .assistant-new-chat span { display: none; }
+}
 .agenda-assistant-turns { display: flex; flex-direction: column; gap: .65rem; padding: .75rem 1rem; overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
 .assistant-message, .assistant-result-turn { display: flex; flex-direction: column; min-width: 0; gap: .5rem; }
 .assistant-welcome {

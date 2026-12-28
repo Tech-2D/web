@@ -86,7 +86,7 @@ export default function App() {
 }
 
 function NotakiStatus({ className, children }: { className?: string; children: ReactNode }) {
-  return <main className="portal-main"><div className="portal-toolbar interface-panel">
+  return <main id="inicio" tabIndex={-1} className="portal-main"><div className="portal-toolbar interface-panel">
     <AppHeader className={className} />
     <div className="portal-tool-row text-sm text-muted">{children}</div>
   </div></main>;
@@ -216,7 +216,7 @@ function GradesView({ className, year, subjects, user, academicYear, onAcademicY
 
   return (
     <>
-      <main className="portal-main space-y-4">
+      <main id="inicio" tabIndex={-1} className="portal-main space-y-4">
         <div className="portal-toolbar interface-panel">
           <AppHeader className={className} />
           <section aria-label="Notas da sua conta" className="portal-tool-row">
@@ -238,7 +238,7 @@ function GradesView({ className, year, subjects, user, academicYear, onAcademicY
             {cloud.canImport && <button type="button" className="text-sm text-brand-ink underline" onClick={cloud.importLocal}>Importar notas deste navegador</button>}
             {cloud.error && <p role="alert" className="w-full text-sm">{cloud.error}</p>}
             {!cloud.ready && !cloud.loading && <button type="button" className="portal-control" onClick={cloud.retry}>Tentar novamente</button>}
-            {cloud.conflict && <button type="button" onClick={async () => {
+            {cloud.conflict && <button type="button" className="portal-control" onClick={async () => {
               if (await confirmAction({
                 title: 'Recarregar notas da conta?', description: 'As alterações ainda não salvas nesta tela serão descartadas.',
                 confirmLabel: 'Recarregar notas', danger: true,
@@ -323,6 +323,7 @@ function GradesView({ className, year, subjects, user, academicYear, onAcademicY
             <span className="sr-only">Buscar disciplina</span>
             <Search size={18} aria-hidden="true" />
             <input
+              id="notaki-subject-search"
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -370,9 +371,14 @@ function GradesView({ className, year, subjects, user, academicYear, onAcademicY
           </ul>
 
           {visible.length === 0 && (
-            <p className="animate-fade-up rounded-xl bg-surface p-8 text-center text-sm text-muted shadow-card lg:rounded-none lg:shadow-none">
-              Nenhuma disciplina com esse filtro.
-            </p>
+            <div className="flex flex-col items-center gap-3 rounded-xl bg-surface p-6 text-center text-sm text-muted lg:rounded-none">
+              <p role="status">Nenhuma disciplina encontrada.</p>
+              {(query || filter !== "todas") && <button type="button" className="portal-control" onClick={() => {
+                setQuery("");
+                setFilter("todas");
+                document.getElementById("notaki-subject-search")?.focus();
+              }}>Limpar filtros</button>}
+            </div>
           )}
         </section>
 

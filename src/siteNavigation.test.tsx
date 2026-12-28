@@ -69,6 +69,22 @@ it('shows the direct management link for the current Agenda role', () => {
   expect(navigation('superadmin', 'admin')).toContain('aria-label="Abrir menu"')
 })
 
+it('moves keyboard focus into the current view without replacing its fragment', () => {
+  window.history.replaceState(null, '', '/#kanban')
+  const scrollIntoView = vi.fn()
+  try {
+    render(<><SiteNavigation active="kanban" /><main id="inicio" tabIndex={-1}>Quadro</main></>)
+    const content = screen.getByRole('main')
+    content.scrollIntoView = scrollIntoView
+    fireEvent.click(screen.getByRole('link', { name: 'Ir para o conteúdo' }))
+    expect(document.activeElement).toBe(content)
+    expect(window.location.hash).toBe('#kanban')
+    expect(scrollIntoView).toHaveBeenCalledOnce()
+  } finally {
+    window.history.replaceState(null, '', '/')
+  }
+})
+
 it('omits Professores from the shared navigation while the page is disabled', () => {
   render(<PortalAvailability.Provider value={{ agenda: true, teachers: false, update: vi.fn() }}>
     <SiteNavigation active="agenda" />

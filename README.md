@@ -4,6 +4,8 @@ Site principal da comunidade Tech 2D. A navegação entre as áreas fica no topo
 
 O [perfil](https://tech-2d.github.io/web/perfil/) tem uma página própria para editar os dados pessoais e consultar a comunidade. O ícone de perfil no cabeçalho abre essa rota em todas as áreas.
 
+Ao navegar pelo teclado, pressione Tab para encontrar **Ir para o conteúdo** no cabeçalho. Nas telas de Agenda e Professores, **Tentar novamente** refaz a consulta quando o carregamento inicial falha.
+
 Todas as áreas exigem login. O cadastro exige nome e sobrenome, uma turma do catálogo, e-mail e senha. A turma é vinculada à conta durante o cadastro. O domínio permitido fica em um secret privado do backend. Endereços recusados recebem uma mensagem genérica, sem informar a regra. Login e recuperação continuam aceitando as contas existentes.
 
 O perfil só aparece na comunidade depois de publicado com nome e sobrenome e turma vinculada. A pessoa pode abrir o próprio perfil mesmo que ainda precise completar os dados.

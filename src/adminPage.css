@@ -214,3 +214,9 @@
   .admin-panel-actions { flex-basis: 100%; }
   .admin-panel-actions .admin-class-control { flex: 1 1 8rem; }
 }
+
+@media (max-width: 440px) {
+  .admin-panel-actions { align-items: stretch; flex-direction: column; }
+  .admin-panel-actions .admin-class-control { flex: none; }
+  .admin-panel-actions :is(select, button) { width: 100%; min-height: 44px; }
+}

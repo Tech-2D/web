@@ -30,8 +30,13 @@
   .agenda-toolbar .calendar-view-tools .month-nav { flex: 1 0 100%; width: 100%; }
   .agenda-toolbar .calendar-view-tools .month-nav-title { flex: 1; flex-wrap: wrap; justify-content: center; }
   .agenda-toolbar .month-nav-title strong { min-width: 0; white-space: normal; }
-  .agenda-toolbar .agenda-actions { width: 100%; justify-content: flex-end; }
-  .agenda-toolbar .agenda-actions .action-button { width: 2.5rem; height: 2.5rem; padding: 0; }
+  .agenda-toolbar .calendar-view-tools .interface-segments { width: 100%; }
+  .agenda-toolbar .calendar-view-tools .interface-segments button { flex: 1; }
+  .agenda-toolbar .month-nav > button { flex: 0 0 44px; width: 44px; height: 44px; }
+  .agenda-toolbar .month-nav .today-button { min-height: 44px; }
+  .agenda-toolbar .agenda-actions { width: 100%; gap: .4rem; flex-wrap: wrap; }
+  .agenda-toolbar .agenda-actions .action-button { flex: 1 0 auto; width: auto; min-height: 44px; height: auto; padding: .35rem .45rem; font-size: .73rem; }
+  .agenda-toolbar .agenda-actions .action-label { display: inline; }
 }
 
 .app-shell :is(.compare-link, .action-button, .turma-select-inline select, .schedule-filters label, .schedule-filters select) { font-weight: 600; }

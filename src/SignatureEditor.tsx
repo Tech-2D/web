@@ -393,10 +393,10 @@ export function SignatureEditor() {
     return { ...next, layers: current.layers.map(layer => fitLayer(layer, next)) }
   })
 
-  if (restoring) return <main className="signature-page portal-main"><p className="signature-draft-loading" role="status"><LoaderCircle size={20} />Carregando seu rascunho…</p></main>
+  if (restoring) return <main id="inicio" tabIndex={-1} className="signature-page portal-main"><p className="signature-draft-loading" role="status"><LoaderCircle size={20} />Carregando seu rascunho…</p></main>
 
-  return <main className="signature-page portal-main" aria-label="Editor de assinatura de e-mail" onKeyDownCapture={handleHistoryShortcut}>
-    <header className="signature-heading">
+  return <main id="inicio" tabIndex={-1} className="signature-page portal-main" aria-label="Editor de assinatura de e-mail" onKeyDownCapture={handleHistoryShortcut}>
+    <header className="signature-heading interface-panel">
       <PageHeading icon={PenLine} title="Assinatura de e-mail" description="Monte o layout e baixe uma imagem para usar no Outlook." />
       <div className="signature-heading-actions">
         <button type="button" className="secondary-button" onClick={saveDraft} disabled={uploading || exporting || Boolean(moving)}><Save size={18} />Salvar rascunho</button>

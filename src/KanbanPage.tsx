@@ -34,7 +34,7 @@ export default function KanbanPage({ activities, refreshKey = 0 }: { activities:
     return () => window.removeEventListener('hashchange', change)
   }, [])
   useEffect(() => { if (refreshKey && !kanbanInvite(window.location.hash)) setMode('personal') }, [refreshKey])
-  return <main className="kb-page portal-main">
+  return <main id="inicio" tabIndex={-1} className="kb-page portal-main">
     <div className="portal-toolbar interface-panel">
       <div className="portal-toolbar-heading">
         <PageHeading icon={Columns3} title="Kanban" />
